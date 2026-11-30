@@ -426,6 +426,31 @@
           }
         }
       }
+    },
+    {
+      "id": "ytdl-material",
+      "repo": "../jellyfin-plugin-ytdl-material",
+      "page": "Configuration/configPage.html",
+      "output": "docs/images/ytdl-material-settings.png",
+      "config": {
+        "Enabled": true,
+        "YtdlUrl": "http://ytdl-material:17442",
+        "AdminApiKey": "demo-admin-api-key",
+        "LibraryName": "YouTube",
+        "SyncIntervalMinutes": 60,
+        "ImportChannels": true,
+        "ImportPlaylists": true,
+        "ImportStandaloneVideos": true,
+        "ImportSubscriptions": true,
+        "ImportAudio": false,
+        "ImportShorts": true,
+        "SyncDeletions": true,
+        "AllowYtdlTranscoding": true,
+        "AllowJellyfinTranscoding": false,
+        "PlaybackPreparationTimeoutSeconds": 120,
+        "FilterContentByUser": true,
+        "DebugLogging": false
+      }
     }
   ]
 }
