@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-arr-calendar/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.4",
+        "changelog": "## What's Changed\n\n- feat(certs): allow untrusted certificates via JELLYFIN_ALLOW_UNTRUSTED_CERTIFICATES (25c3e7f)\n- chore(deps): update github/codeql-action action to v4.39.5 (#8) (eaabad6)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#7) (02db3da)\n- chore(deps): update github/codeql-action action to v4.39.4 (544dcd6)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.3...1.0.0.4\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-arr-calendar/releases/download/1.0.0.4/Arr_Calendar_1.0.0.4.zip",
+        "checksum": "c2025d1d002e5c8c231b0d410b0a9329",
+        "timestamp": "2026-11-30T21:57:36Z"
+      },
+      {
         "version": "1.0.0.3",
         "changelog": "## What's Changed\n\n- feat(calendar): open on the week on phones (2a6af91)\n- feat(settings): add Don't specify method (a434164)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.2...1.0.0.3\n",
         "targetAbi": "12.0.0.0",
