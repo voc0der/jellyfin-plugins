@@ -868,6 +868,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-ytdl-material/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.3",
+        "changelog": "## What's Changed\n\n- fix(playback): build stream links on loopback, never the published URL (078e3ef)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.2...1.0.0.3\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-ytdl-material/releases/download/1.0.0.3/ytdl-material_1.0.0.3.zip",
+        "checksum": "0a68243ac2fe4a4f845801e334d1da59",
+        "timestamp": "2026-11-30T23:30:54Z"
+      },
+      {
         "version": "1.0.0.2",
         "changelog": "## What's Changed\n\n- feat(certs): allow untrusted certificates via JELLYFIN_ALLOW_UNTRUSTED_CERTIFICATES (656e1a5)\n- chore(deps): update renovatebot/github-action action to v48 (3c1a1dc)\n- chore(deps): update all non-major dependencies (#3) (729a167)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.1...1.0.0.2\n",
         "targetAbi": "12.0.0.0",
