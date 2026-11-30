@@ -453,6 +453,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-proxy/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.16",
+        "changelog": "## What's Changed\n\n- feat(certs): allow untrusted certificates via JELLYFIN_ALLOW_UNTRUSTED_CERTIFICATES (#65) (7539f88)\n- chore(deps): update github/codeql-action action to v4.39.5 (#64) (b3c1515)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#63) (204bc5d)\n- chore(deps): update github/codeql-action action to v4.39.4 (#62) (60cfb6d)\n- chore(deps): update all non-major dependencies (#61) (7bbca6b)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#60) (8df9614)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#59) (5edecec)\n- chore(deps): update dependency microsoft.aspnetcore.testhost to 10.0.15 (#58) (82825f3)\n- chore(deps): update all non-major dependencies (#57) (bbfd0c9)\n- chore(deps): update github/codeql-action action to v4.39.3 (#56) (8f98bea)\n- chore(deps): update github/codeql-action action to v4.39.2 (#55) (d42e0f7)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#54) (2ff785c)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-proxy/compare/1.0.0.15...1.0.0.16\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-proxy/releases/download/1.0.0.16/Seerr_Proxy_1.0.0.16.zip",
+        "checksum": "4233c260458bfc7830cbb06dc92cc848",
+        "timestamp": "2026-11-30T22:01:30Z"
+      },
+      {
         "version": "1.0.0.15",
         "changelog": "## What's Changed\n\n- fix(allowlist): allow watch provider lists (#53) (df9093d)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-proxy/compare/1.0.0.14...1.0.0.15\n",
         "targetAbi": "12.0.0.0",
