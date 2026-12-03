@@ -1,6 +1,6 @@
 # Jellyfin Plugins
 
-![Since badge](https://img.shields.io/badge/since-08%2F24%2F2026-blue)
+[![Since](https://img.shields.io/badge/since-08%2F24%2F2026-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/voc0der/jellyfin-plugins)
 
 This repository combines the release catalogues for voc0der's Jellyfin plugins into
 one repository URL:
