@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-arr-calendar/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.5",
+        "changelog": "## What's Changed\n\n- fix(nav): keep the phone side menu on the Calendar (8a9a770)\n- chore(deps): update renovatebot/github-action action to v48 (06ff917)\n- chore(deps): update all non-major dependencies (4869457)\n- docs(readme): shorten badge labels so the badges fit on one line (51744a3)\n- docs(readme): restyle badges as flat-square with logos (e24799b)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.4...1.0.0.5\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-arr-calendar/releases/download/1.0.0.5/Arr_Calendar_1.0.0.5.zip",
+        "checksum": "6fd73fb838a3ceabe9d857437ea1f27e",
+        "timestamp": "2026-12-06T10:42:27Z"
+      },
+      {
         "version": "1.0.0.4",
         "changelog": "## What's Changed\n\n- feat(certs): allow untrusted certificates via JELLYFIN_ALLOW_UNTRUSTED_CERTIFICATES (25c3e7f)\n- chore(deps): update github/codeql-action action to v4.39.5 (#8) (eaabad6)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#7) (02db3da)\n- chore(deps): update github/codeql-action action to v4.39.4 (544dcd6)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.3...1.0.0.4\n",
         "targetAbi": "12.0.0.0",
@@ -425,6 +433,14 @@
     "overview": "Discover and request movies and series from Seerr inside Jellyfin",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-integration/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.3",
+        "changelog": "## What's Changed\n\n- fix(nav): keep the phone side menu on Requests (c326eae)\n- chore(deps): update renovatebot/github-action action to v48 (ad06b3c)\n- chore(deps): update all non-major dependencies (17e5a27)\n- docs(readme): shorten badge labels so the badges fit on one line (f0754cb)\n- docs(readme): restyle badges as flat-square with logos (cca3707)\n- chore(deps): update github/codeql-action action to v4.39.5 (#8) (76e16ce)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#7) (a75329a)\n- chore(deps): update github/codeql-action action to v4.39.4 (#6) (2fda0a1)\n- chore(deps): update all non-major dependencies (#2) (d2fb01f)\n- chore(deps): update dependency dotnet-sdk to v11 (cf1992e)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.2...1.0.0.3\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-integration/releases/download/1.0.0.3/Seerr_Integration_1.0.0.3.zip",
+        "checksum": "b4870806e7804039994b9d09facb5fe7",
+        "timestamp": "2026-12-06T10:43:03Z"
+      },
       {
         "version": "1.0.0.2",
         "changelog": "## What's Changed\n\n- feat(icon): add the plugin icon (a40003d)\n- fix(ci): ignore this plugin's own catalogue entry in the GUID check (b374464)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.1...1.0.0.2\n",
