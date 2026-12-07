@@ -12,6 +12,7 @@ on:
     # Every workflow that runs on pull requests, since Renovate merges only once all of them
     # pass. plugin-ci/check-workflows.py, run by Shared CI, fails if this list misses one.
     workflows:
+      - Audit the plugin catalogues
       - CodeQL
       - Shared CI
     types: [completed]

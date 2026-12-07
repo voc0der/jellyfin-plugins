@@ -34,7 +34,7 @@ To change what the catalogue publishes, change `sources.txt` and let the workflo
 | `README.md` | Generated between the `<!-- BEGIN PLUGIN TABLE -->` / `<!-- END PLUGIN TABLE -->` markers. Prose outside them is hand-written and preserved. |
 | `projects.txt` | A note of where each plugin is checked out locally. Not used by any script. |
 | `screenshots/` | Renders each plugin's config page. See `screenshots/README.md`. |
-| `scripts/` | The two generators, the publisher CI calls, and the screenshot wrapper. |
+| `scripts/` | The two generators, the publisher CI calls, the catalogue audit, and the screenshot wrapper. |
 | `plugin-ci/` | The scripts behind the shared plugin workflows, and their tests. |
 | `.github/workflows/plugin-*.yml` | The reusable workflows every plugin's CI calls. |
 
@@ -109,6 +109,29 @@ partial one per plugin. The pending run still executes, finds nothing changed, a
 Because dispatches are collapsed, a failure in the *last* run of a burst would otherwise leave
 the catalogue stale until something dispatched it by hand. The daily scheduled run exists only
 to close that gap; it is a no-op whenever the catalogue is already correct.
+
+### Auditing what the catalogue serves
+
+A release proves its own archive before advertising it, but nothing re-checks the versions
+already published, and they can go wrong with nobody committing anything: a deleted release, a
+re-uploaded asset, a retagged commit. `.github/workflows/audit-catalogue.yml` runs
+`scripts/audit-catalogue.sh` weekly, by hand, and on pull requests that change it or
+`sources.txt`. For every plugin in `sources.txt`, every `manifest*.json` it publishes, and every
+version in those, it downloads the archive and checks:
+
+- that the advertised MD5 is the MD5 of the bytes served;
+- that the archive is one folder, holding none of the server's assemblies;
+- that any `meta.json` agrees with the entry;
+- that the assembly was built from the commit its release tag points at, or differs from it
+  only by catalogue files.
+
+A failure names the entry. Remove it, or republish a byte-for-byte build of the tagged commit.
+It runs locally the same way:
+
+```bash
+scripts/audit-catalogue.sh
+python3 -m unittest discover -s scripts/tests
+```
 
 ### Shared plugin CI
 
