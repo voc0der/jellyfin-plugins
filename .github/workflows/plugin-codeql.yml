@@ -1,0 +1,110 @@
+name: Plugin CodeQL
+
+# Shared by every plugin in the catalogue, from its own .github/workflows/codeql.yml. See
+# plugin-ci/README.md for how to call this.
+#
+# Scans the plugin's C#, its page scripts and its workflows with the security-and-quality
+# suite. The workflows matter as much as the code: they hold the token that pushes the
+# catalogue, and an expression substituted into a script, an unpinned action or an
+# untrusted checkout there is how that token leaks.
+
+on:
+  workflow_call:
+    inputs:
+      languages:
+        description: >-
+          The languages to scan, as a JSON array. A language with no source in the
+          repository fails the scan, so drop javascript from a plugin with no pages.
+        type: string
+        default: '["csharp", "javascript", "actions"]'
+      dotnet-version:
+        description: The .NET SDK to build the C# with.
+        type: string
+        default: 11.0.x
+      fail-on-findings:
+        description: Fail the job when the scan finds anything, rather than only report it.
+        type: boolean
+        default: false
+
+permissions: {}
+
+# Named explicitly, a bash shell also gets -o pipefail.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(inputs.languages) }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    # C# is analysed as it builds; the scripts and workflows are read as they are.
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        languages: ${{ matrix.language }}
+        build-mode: ${{ matrix.language == 'csharp' && 'manual' || 'none' }}
+        queries: security-and-quality
+
+    - name: Setup .NET
+      if: matrix.language == 'csharp'
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+
+    - name: Build
+      if: matrix.language == 'csharp'
+      run: |
+        dotnet restore
+        dotnet build --configuration Release --no-restore
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        category: '/language:${{ matrix.language }}'
+        output: sarif-results
+        upload: failure-only
+
+    # paths-ignore cannot keep a manual C# build out of obj/, where the SDK writes generated
+    # sources such as assembly attributes and global usings. Results there are in code
+    # nobody here wrote, so drop them before uploading.
+    - name: Filter build intermediates
+      uses: advanced-security/filter-sarif@2da736ff05ef065cb2894ac6892e47b5eac2c3c0 # v1.1
+      with:
+        patterns: |
+          -**/obj/**
+          -**/bin/**
+        input: sarif-results/${{ matrix.language }}.sarif
+        output: sarif-results/${{ matrix.language }}.sarif
+
+    - name: Upload SARIF
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: sarif-results/${{ matrix.language }}.sarif
+        category: '/language:${{ matrix.language }}'
+
+    - name: Fail on any CodeQL finding
+      if: inputs.fail-on-findings
+      env:
+        SARIF_FILE: sarif-results/${{ matrix.language }}.sarif
+      run: |
+        findings=$(jq '[.runs[].results[]?] | length' "$SARIF_FILE")
+        if (( findings > 0 )); then
+          echo "::error::CodeQL reported $findings finding(s). See the uploaded code scanning results for details."
+          exit 1
+        fi

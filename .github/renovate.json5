@@ -1,6 +1,9 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['config:recommended', 'group:allNonMajor'],
+  // Every action is pinned to a full commit SHA, with the version it stands for in a comment,
+  // and Renovate keeps both current. The shared plugin workflows here run in every plugin's
+  // CI, including the SSO plugin's, which refuses any action not pinned to a SHA.
+  extends: ['config:recommended', 'group:allNonMajor', 'helpers:pinGitHubActionDigests'],
   // Vulnerabilities come from two sources: this repository's Dependabot alerts, and
   // osv.dev, which also carries advisories that never reach GitHub's database. A fix
   // flagged by both still arrives as one PR.

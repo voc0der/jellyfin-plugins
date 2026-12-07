@@ -6,6 +6,10 @@ and publishes that at a single repository URL so users add one URL instead of fi
 
 The plugins themselves live in their own repositories. Code changes belong there.
 
+It also holds the CI every plugin shares: the reusable workflows in
+`.github/workflows/plugin-*.yml` and the scripts in `plugin-ci/` that build, test, scan and
+release each plugin. See [`plugin-ci/README.md`](plugin-ci/README.md).
+
 ## Getting Started
 
 ```bash
@@ -31,6 +35,8 @@ To change what the catalogue publishes, change `sources.txt` and let the workflo
 | `projects.txt` | A note of where each plugin is checked out locally. Not used by any script. |
 | `screenshots/` | Renders each plugin's config page. See `screenshots/README.md`. |
 | `scripts/` | The two generators, the publisher CI calls, and the screenshot wrapper. |
+| `plugin-ci/` | The scripts behind the shared plugin workflows, and their tests. |
+| `.github/workflows/plugin-*.yml` | The reusable workflows every plugin's CI calls. |
 
 ## Building the catalogue locally
 
@@ -104,16 +110,31 @@ Because dispatches are collapsed, a failure in the *last* run of a burst would o
 the catalogue stale until something dispatched it by hand. The daily scheduled run exists only
 to close that gap; it is a no-op whenever the catalogue is already correct.
 
+### Shared plugin CI
+
+The plugins call `.github/workflows/plugin-*.yml` at `main`, so a change merged here reaches
+every plugin on its next run, with no pull request in the plugin's repository. That makes this
+repository's own checks the only gate in front of all of them.
+`.github/workflows/shared-ci.yml` runs on every pull request and push to `main`: shellcheck over
+the scripts, the tests in `plugin-ci/tests`, `plugin-ci/check-workflows.py` over this
+repository's workflows, and actionlint over all of them. A change to a shared workflow that a
+plugin will exercise differently from these tests, such as the publish half of a release, is
+worth trying from one plugin's pull request first, calling the branch instead of `main`.
+
 ### Code scanning and dependency updates
 
 `.github/workflows/codeql.yml` runs CodeQL over the workflows and the screenshot harness on
 pushes and pull requests to `main`, and weekly. The shell scripts are not covered; CodeQL has
-no extractor for them. The query suite is set in `.github/codeql/codeql-config.yml`, which also
-turns off `actions/unpinned-tag`: actions are referenced by version tag rather than commit SHA,
-so that rule would flag every third-party action again after each Renovate bump.
+no extractor for them, which is what shellcheck in Shared CI is for. The query suite is set in
+`.github/codeql/codeql-config.yml`. Every action is pinned to a full commit SHA, with its version
+in a comment, and Renovate keeps both current (`helpers:pinGitHubActionDigests`), so
+`actions/unpinned-tag` stays on: an alert from it is a new unpinned reference, not churn. The
+pins matter beyond this repository: the SSO plugin refuses any action not pinned to a SHA, and
+that includes the actions inside the shared workflows it calls.
 
-Renovate (`.github/workflows/renovate.yml`, configured in `.github/renovate.json5`) keeps the
-GitHub Actions and the screenshot harness's npm packages up to date. Minor and patch updates
+Renovate (`.github/workflows/renovate.yml`, which runs the same shared job as the plugins,
+configured in `.github/renovate.json5`) keeps the GitHub Actions and the screenshot harness's
+npm packages up to date. An Actions bump here is a bump for every plugin. Minor and patch updates
 merge on their own once every check passes and the release is 3 days old (7 for the
 screenshot harness). Majors wait for approval on the Dependency Dashboard issue. Security
 fixes skip the wait: Renovate opens them from the repository's Dependabot alerts and from

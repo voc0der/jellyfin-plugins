@@ -1,0 +1,201 @@
+name: Plugin lint
+
+# Shared by every plugin in the catalogue, from its own .github/workflows/lint.yml. See
+# plugin-ci/README.md for what a plugin provides and how to call this.
+#
+# The checks every plugin needs: the workflows keep their promises to each other, the
+# plugin GUID is one GUID everywhere and nobody else's, the C# builds, is formatted and
+# passes its tests, and the page scripts parse. What only one plugin needs goes in
+# extra-checks, or a job of its own beside this one.
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        description: The .NET SDK to build with.
+        type: string
+        default: 11.0.x
+      manifests:
+        description: The plugin's catalogue files, space- or newline-separated.
+        type: string
+        default: manifest.json
+      guid-files:
+        description: >-
+          Files that must each name the plugin GUID, such as Plugin.cs and the config
+          page. Space- or newline-separated.
+        type: string
+        default: ''
+      format-projects:
+        description: >-
+          Projects to hold to dotnet format besides the one at the repository root, such as
+          a test project the root project does not include. Space- or newline-separated.
+        type: string
+        default: ''
+      test-projects:
+        description: >-
+          Test projects to run, space- or newline-separated. Empty runs `dotnet test` at
+          the repository root.
+        type: string
+        default: ''
+      coverage-minimum:
+        description: >-
+          Line coverage, in percent, every test project's report must reach. Empty
+          reports coverage without holding it to a floor.
+        type: string
+        default: ''
+      node-version:
+        description: Node.js to set up for node-tests and page-scripts.
+        type: string
+        default: '26'
+      node-tests:
+        description: Paths to run with `node --test`, space- or newline-separated.
+        type: string
+        default: ''
+      page-scripts:
+        description: >-
+          JavaScript and HTML files the plugin serves, whose scripts must parse. Space- or
+          newline-separated.
+        type: string
+        default: ''
+      extra-checks:
+        description: >-
+          Commands for checks only this plugin needs, run last with bash from the
+          repository root.
+        type: string
+        default: ''
+
+permissions: {}
+
+# Named explicitly, a bash shell also gets -o pipefail.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    # This workflow's own scripts, at the commit of this workflow, so a caller pinned to a
+    # ref runs the scripts from that ref.
+    - name: Fetch the shared CI scripts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: .plugin-ci
+        sparse-checkout: plugin-ci
+        persist-credentials: false
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+
+    - name: Setup Node
+      if: inputs.node-tests != '' || inputs.page-scripts != ''
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Check the workflows keep their promises
+      run: python3 .plugin-ci/plugin-ci/check-workflows.py
+
+    - name: Check plugin GUID
+      env:
+        GUID_FILES: ${{ inputs.guid-files }}
+        MANIFESTS: ${{ inputs.manifests }}
+      run: .plugin-ci/plugin-ci/check-guid.sh --remote
+
+    - name: Restore dependencies
+      run: dotnet restore
+
+    - name: Build
+      run: dotnet build --configuration Release --no-restore
+
+    - name: Check whitespace formatting
+      env:
+        PROJECTS: ${{ inputs.format-projects }}
+      run: |
+        read -r -a projects <<< "$(printf '%s' "$PROJECTS" | tr '\n' ' ')"
+        dotnet format whitespace --verify-no-changes --verbosity minimal
+        for project in "${projects[@]}"; do
+          dotnet format "$project" whitespace --verify-no-changes --verbosity minimal
+        done
+
+    - name: Check C# style formatting
+      env:
+        PROJECTS: ${{ inputs.format-projects }}
+      run: |
+        read -r -a projects <<< "$(printf '%s' "$PROJECTS" | tr '\n' ' ')"
+        dotnet format style --verify-no-changes --severity warn --verbosity minimal
+        for project in "${projects[@]}"; do
+          dotnet format "$project" style --verify-no-changes --severity warn --verbosity minimal
+        done
+
+    # One results directory per test project, so each report is read on its own.
+    - name: Run tests
+      id: tests
+      env:
+        PROJECTS: ${{ inputs.test-projects }}
+        RESULTS: ${{ runner.temp }}/coverage
+      run: |
+        read -r -a projects <<< "$(printf '%s' "$PROJECTS" | tr '\n' ' ')"
+        if [ "${#projects[@]}" -eq 0 ]; then
+          projects=(.)
+        fi
+        for project in "${projects[@]}"; do
+          name="$(basename "$project" .csproj)"
+          [ "$name" = "." ] && name="tests"
+          dotnet test "$project" --configuration Release --verbosity minimal \
+            --collect:"XPlat Code Coverage" --results-directory "$RESULTS/$name"
+        done
+
+    - name: Coverage
+      if: always() && steps.tests.outcome != 'skipped'
+      env:
+        RESULTS: ${{ runner.temp }}/coverage
+        MINIMUM: ${{ inputs.coverage-minimum }}
+      run: python3 .plugin-ci/plugin-ci/coverage.py "$RESULTS" ${MINIMUM:+--minimum "$MINIMUM"}
+
+    - name: Keep the coverage reports
+      if: always() && steps.tests.outcome != 'skipped'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: coverage
+        path: ${{ runner.temp }}/coverage/**/coverage.cobertura.xml
+        if-no-files-found: ignore
+
+    - name: Run page unit tests
+      if: inputs.node-tests != ''
+      env:
+        TESTS: ${{ inputs.node-tests }}
+      run: |
+        read -r -a tests <<< "$(printf '%s' "$TESTS" | tr '\n' ' ')"
+        node --test "${tests[@]}"
+
+    # Pages are served straight from the DLL with no build step, so a syntax error would
+    # otherwise only show up in a browser.
+    - name: Check the page scripts parse
+      if: inputs.page-scripts != ''
+      env:
+        FILES: ${{ inputs.page-scripts }}
+      run: |
+        read -r -a files <<< "$(printf '%s' "$FILES" | tr '\n' ' ')"
+        .plugin-ci/plugin-ci/check-page-scripts.sh "${files[@]}"
+
+    # The caller's own commands, passed through the environment rather than substituted
+    # into this script, so they run exactly as written.
+    - name: Checks only this plugin needs
+      if: inputs.extra-checks != ''
+      env:
+        EXTRA_CHECKS: ${{ inputs.extra-checks }}
+      run: bash -euo pipefail -c "$EXTRA_CHECKS"

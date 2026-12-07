@@ -1,0 +1,65 @@
+name: Shared CI
+
+# Tests what every plugin's CI runs from here: the scripts in plugin-ci/ and the reusable
+# workflows in .github/workflows/plugin-*.yml. The plugins call them at main, so a change
+# reaches all of them on their next run; this is where it is caught first.
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ACTIONLINT_VERSION: 1.7.12
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    # The page-script check is tested against the Node the plugins set up.
+    - name: Setup Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: 26
+
+    - name: Lint the shell scripts
+      run: shellcheck plugin-ci/*.sh scripts/*.sh
+
+    - name: Test the scripts
+      run: python3 -B -m unittest discover -s plugin-ci/tests -v
+
+    - name: Check the workflows keep their promises
+      run: python3 plugin-ci/check-workflows.py
+
+    - name: Lint the workflows
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        dir="$RUNNER_TEMP/actionlint"
+        mkdir -p "$dir"
+        gh release download "v${ACTIONLINT_VERSION}" --repo rhysd/actionlint --dir "$dir" \
+          --pattern "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+          --pattern "actionlint_${ACTIONLINT_VERSION}_checksums.txt"
+        (cd "$dir" && sha256sum --check --ignore-missing "actionlint_${ACTIONLINT_VERSION}_checksums.txt")
+        tar -xzf "$dir/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" -C "$dir" actionlint
+
+        # actionlint does not know the job context's workflow_* properties yet. GitHub
+        # documents them, and the shared workflows need them to fetch their own scripts.
+        "$dir/actionlint" -color \
+          -ignore 'property "workflow_(repository|sha)" is not defined in object type'
