@@ -130,7 +130,10 @@ no extractor for them, which is what shellcheck in Shared CI is for. The query s
 in a comment, and Renovate keeps both current (`helpers:pinGitHubActionDigests`), so
 `actions/unpinned-tag` stays on: an alert from it is a new unpinned reference, not churn. The
 pins matter beyond this repository: the SSO plugin refuses any action not pinned to a SHA, and
-that includes the actions inside the shared workflows it calls.
+that includes the actions inside the shared workflows it calls. One rule is filtered out of
+the results, `actions/untrusted-checkout/medium` on `.github/workflows/plugin-*.yml` only: it
+takes the shared workflows fetching their own scripts at `job.workflow_sha` for a checkout of
+a pull request's head, by the `sha` in the name. `codeql.yml` says why next to the filter.
 
 Renovate (`.github/workflows/renovate.yml`, which runs the same shared job as the plugins,
 configured in `.github/renovate.json5`) keeps the GitHub Actions and the screenshot harness's
