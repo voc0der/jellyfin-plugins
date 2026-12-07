@@ -92,6 +92,22 @@ jobs:
         input: sarif-results/${{ matrix.language }}.sarif
         output: sarif-results/${{ matrix.language }}.sarif
 
+    # The plugins call these shared workflows at main on purpose: a fix here reaches all of
+    # them on their next run, with Shared CI in front of it, and Renovate cannot keep a
+    # commit pin on a branch current. actions/unpinned-tag flags that call in every plugin,
+    # so drop exactly those results; it still flags any other unpinned action or workflow.
+    - name: Accept the call to the shared workflows
+      if: matrix.language == 'actions'
+      env:
+        SARIF_FILE: sarif-results/${{ matrix.language }}.sarif
+        SHARED: ${{ job.workflow_repository }}
+      run: |
+        jq --arg call "uses reusable workflow '${SHARED}/" '
+          .runs[] |= (.results = ((.results // []) | map(select(
+            (.ruleId == "actions/unpinned-tag" and (.message.text | contains($call))) | not))))
+        ' "$SARIF_FILE" > "$SARIF_FILE.tmp"
+        mv "$SARIF_FILE.tmp" "$SARIF_FILE"
+
     - name: Upload SARIF
       uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:

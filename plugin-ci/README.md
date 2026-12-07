@@ -150,6 +150,10 @@ defaults to `["csharp", "javascript", "actions"]`; drop `javascript` for a plugi
 since a language with no source fails the scan. `fail-on-findings: true` fails the job on any
 result instead of only reporting it.
 
+`actions/unpinned-tag` flags any reusable workflow called at a branch, which every plugin's
+call to these workflows is, on purpose. The scan drops exactly those results and keeps the
+rule for every other action and workflow.
+
 ### `renovate.yml`
 
 ```yaml
