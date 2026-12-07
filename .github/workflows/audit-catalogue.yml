@@ -1,0 +1,47 @@
+name: Audit the plugin catalogues
+
+# Every release proves its *new* archive before advertising it. Nothing else looks at the
+# entries already published, which is how Restore User Data After Move 1.0.0.4 sat in its
+# catalogue for months advertising an MD5 no download had ever hashed to, over an archive
+# built before the tag it was attached to, with every commit's CI green throughout.
+# scripts/audit-catalogue.sh looks back over every version every plugin still advertises.
+#
+# Weekly rather than per push: it fetches every retained archive, and what it guards
+# against appears without anybody committing anything, such as a re-uploaded asset, a
+# deleted release or a retagged commit. Also on pull requests that change the audit or the
+# list of plugins, so a plugin joining the catalogue is audited before it does.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'sources.txt'
+      - 'scripts/audit-catalogue.sh'
+      - 'scripts/tests/**'
+      - '.github/workflows/audit-catalogue.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    # The script clones each plugin's history itself, and fetches by SHA the builds whose
+    # commits no branch or tag reaches any more. It fails rather than passing with a note
+    # when provenance still cannot be established.
+    - name: Audit every advertised entry against its download
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        AUDIT_CACHE: ${{ runner.temp }}/catalogue-audit
+      run: scripts/audit-catalogue.sh
