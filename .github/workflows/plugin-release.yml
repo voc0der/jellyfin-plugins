@@ -1,0 +1,343 @@
+name: Plugin release
+
+# Shared by every plugin in the catalogue, from its own .github/workflows/release.yml. See
+# plugin-ci/README.md for what a plugin provides and how to call this.
+#
+# Builds, tests and packages the plugin on every pull request and push to main, and
+# releases it when the push is the merge of a pull request labelled `release`. Anything
+# else, an unlabelled merge or a direct push, is built and stops there; its changes go out
+# with the next labelled merge.
+#
+# Two jobs, so the plugin's code never runs with a token that can write: `build` runs
+# build.sh, and with it the tests and every package restore, read-only; `publish` only
+# moves the archive build made into a release and the catalogue.
+#
+# The caller owns the concurrency group, since only it knows its own triggers. It must
+# queue every release (cancel-in-progress: false, queue: max); plugin-lint.yml checks it.
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        description: The .NET SDK to build with.
+        type: string
+        default: 11.0.x
+      manifests:
+        description: >-
+          The plugin's catalogue files, space- or newline-separated. Each gets the new
+          version; the first is the one the release notes point at.
+        type: string
+        default: manifest.json
+      guid-files:
+        description: >-
+          Files that must each name the plugin GUID, such as Plugin.cs and the config
+          page. Space- or newline-separated.
+        type: string
+        default: ''
+      first-release-base:
+        description: >-
+          Commit or tag the changelog starts after when no release tag is reachable yet,
+          for a plugin whose earlier history is not its own.
+        type: string
+        default: ''
+    secrets:
+      plugin-repo-token:
+        description: >-
+          A token that may dispatch the catalogue repository, so it rebuilds as soon as a
+          release lands. Without it the catalogue catches up on its daily run.
+        required: false
+
+permissions: {}
+
+# Named explicitly, a bash shell also gets -o pipefail, so a failing script piped into tee
+# fails its step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read  # the release label is read off the merged pull request
+    outputs:
+      release: ${{ steps.gate.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      archive: ${{ steps.archive.outputs.name }}
+      abi: ${{ steps.archive.outputs.abi }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        fetch-depth: 0  # every tag, for the version, and the history since the last, for the changelog
+        persist-credentials: false
+
+    # This workflow's own scripts, at the commit of this workflow, so a caller pinned to a
+    # ref runs the scripts from that ref.
+    - name: Fetch the shared CI scripts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: .plugin-ci
+        sparse-checkout: plugin-ci
+        persist-credentials: false
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+
+    - name: Check plugin GUID
+      env:
+        GUID_FILES: ${{ inputs.guid-files }}
+        MANIFESTS: ${{ inputs.manifests }}
+      run: .plugin-ci/plugin-ci/check-guid.sh --remote
+
+    - name: Check for the release label
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      id: gate
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # The pull request whose merge produced this commit. GitHub can take a moment to
+        # associate a fresh merge commit with its pull request, so an empty answer is
+        # retried before it is believed.
+        pr=""
+        for delay in 0 5 10 20; do
+          sleep "$delay"
+          pr=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq "map(select(.merge_commit_sha == \"${GITHUB_SHA}\")) | first // empty")
+          if [ -n "$pr" ]; then
+            break
+          fi
+        done
+
+        if [ -z "$pr" ]; then
+          echo "No merged pull request produced ${GITHUB_SHA}; not releasing."
+          echo "release=false" >> "$GITHUB_OUTPUT"
+        elif jq -e 'any(.labels[]; .name == "release")' <<< "$pr" > /dev/null; then
+          echo "#$(jq -r .number <<< "$pr") is labelled release; releasing."
+          echo "release=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "#$(jq -r .number <<< "$pr") is not labelled release; not releasing."
+          echo "release=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    # Anything that is not a release is a develop build, versioned 0.0.0.<pull request> so
+    # it can never outrank a release in a server's plugin list.
+    - name: Version and changelog
+      id: version
+      env:
+        RELEASE: ${{ steps.gate.outputs.release }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        FIRST_RELEASE_BASE: ${{ inputs.first-release-base }}
+        CHANGELOG: ${{ runner.temp }}/changelog/CHANGELOG.md
+      run: |
+        mkdir -p "$(dirname "$CHANGELOG")"
+        if [ "$RELEASE" = "true" ]; then
+          .plugin-ci/plugin-ci/release-version.sh | tee -a "$GITHUB_OUTPUT"
+          cat "$CHANGELOG"
+        else
+          echo "version=0.0.0.${PR_NUMBER:-0}" | tee -a "$GITHUB_OUTPUT"
+          if [ -n "$PR_NUMBER" ]; then
+            echo "build-tag=pr/${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+          else
+            echo "build-tag=${GITHUB_REF_NAME}@${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+        fi
+
+    # build.sh runs the tests, builds the plugin and packages it. The version reaches it
+    # through its environment, never substituted into the script text, which would run
+    # whatever it held as shell.
+    - name: Build and package
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+        BUILD_TAG: ${{ steps.version.outputs.build-tag }}
+      run: ./build.sh
+
+    - name: Check the archive
+      id: archive
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+        MANIFESTS: ${{ inputs.manifests }}
+      run: .plugin-ci/plugin-ci/check-archive.sh "$VERSION" | tee -a "$GITHUB_OUTPUT"
+
+    - name: Upload the archive
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: ${{ steps.archive.outputs.name }}
+        path: ${{ steps.archive.outputs.archive }}
+        if-no-files-found: error
+
+    - name: Keep the changelog
+      if: steps.gate.outputs.release == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: changelog
+        path: ${{ runner.temp }}/changelog/CHANGELOG.md
+        if-no-files-found: error
+
+    - name: Summary
+      env:
+        RELEASE: ${{ steps.gate.outputs.release }}
+        VERSION: ${{ steps.version.outputs.version }}
+        ARCHIVE: ${{ steps.archive.outputs.name }}
+        ABI: ${{ steps.archive.outputs.abi }}
+      run: |
+        {
+          if [ "$RELEASE" = "true" ]; then
+            echo "### Releasing ${VERSION}"
+          else
+            echo "### Develop build ${VERSION}"
+            echo ""
+            echo "Not a release: versioned so it can never outrank one. Install it by hand from"
+            echo "this run's artifacts."
+          fi
+          echo ""
+          echo "- Archive: \`${ARCHIVE}.zip\`"
+          echo "- targetAbi: \`${ABI}\`"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Release
+    needs: build
+    if: needs.build.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ needs.build.outputs.tag }}
+      ARCHIVE: ${{ needs.build.outputs.archive }}
+      ABI: ${{ needs.build.outputs.abi }}
+      MANIFESTS: ${{ inputs.manifests }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        fetch-depth: 0  # the manifest push rebases onto main if it moved meanwhile
+
+    - name: Fetch the shared CI scripts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: .plugin-ci
+        sparse-checkout: plugin-ci
+        persist-credentials: false
+
+    - name: Fetch the archive
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        name: ${{ needs.build.outputs.archive }}
+        path: ${{ runner.temp }}/built
+
+    - name: Fetch the changelog
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        name: changelog
+        path: ${{ runner.temp }}/changelog
+
+    # The release is created before any catalogue is touched, and that ordering is
+    # load-bearing. The manifest *is* the catalogue, served straight off main, so a
+    # manifest commit landing before a failed `gh release create` advertises a version
+    # whose download 404s and whose checksum matches nothing. That happened to Restore
+    # User Data After Move 1.0.0.8. Failing here leaves the catalogue as it was.
+    - name: Create the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BUILT: ${{ runner.temp }}/built
+        CHANGELOG: ${{ runner.temp }}/changelog/CHANGELOG.md
+      run: |
+        primary="${MANIFESTS%% *}"
+        primary="${primary%%$'\n'*}"
+        {
+          cat "$CHANGELOG"
+          echo ""
+          echo "## Install"
+          echo ""
+          echo "Add \`https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/${primary}\` under"
+          echo "Dashboard > Plugins > Repositories, or install \`${ARCHIVE}.zip\` by hand."
+          echo ""
+          echo "Requires a Jellyfin server with ABI ${ABI} or later."
+        } > "$RUNNER_TEMP/notes.md"
+
+        # --target pins the tag to the commit the archive was built from. Without it the
+        # tag lands on main's current tip, which is not the same thing once a second merge
+        # is in flight.
+        gh release create "$TAG" \
+          --title "Release $TAG" \
+          --notes-file "$RUNNER_TEMP/notes.md" \
+          --target "$GITHUB_SHA" \
+          "$BUILT/${ARCHIVE}.zip"
+
+    # A created release is not the same as a complete one: a partial or dropped asset
+    # upload does not fail `gh release create`. The catalogue is about to promise a
+    # byte-exact checksum for this URL, so fetch it back and prove the promise first.
+    - name: Verify the published archive
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BUILT: ${{ runner.temp }}/built
+        PUBLISHED: ${{ runner.temp }}/published
+      run: |
+        mkdir -p "$PUBLISHED"
+        gh release download "$TAG" --dir "$PUBLISHED" --pattern "${ARCHIVE}.zip" --clobber
+        if ! cmp -s "$BUILT/${ARCHIVE}.zip" "$PUBLISHED/${ARCHIVE}.zip"; then
+          echo "::error::${ARCHIVE}.zip on release ${TAG} differs from the archive that was built"
+          exit 1
+        fi
+        echo "verified ${ARCHIVE}.zip"
+
+    - name: Update the plugin catalogue
+      env:
+        PUBLISHED: ${{ runner.temp }}/published
+        CHANGELOG: ${{ runner.temp }}/changelog/CHANGELOG.md
+      run: .plugin-ci/plugin-ci/update-manifests.sh "$PUBLISHED/${ARCHIVE}.zip" "$VERSION" "$TAG" "$CHANGELOG"
+
+    # Pushed with GITHUB_TOKEN, which does not start workflows, so this commit cannot set
+    # off another release.
+    - name: Commit the catalogue
+      run: |
+        read -r -a manifests <<< "$(printf '%s' "$MANIFESTS" | tr '\n' ' ')"
+        git config user.name "voc0der"
+        git config user.email "contact@netspace.in"
+        git add -- "${manifests[@]}"
+        git commit -m "chore(release): update the plugin catalogue for ${VERSION}" || echo "No changes to commit"
+
+        # A swallowed push failure leaves a release the catalogue never learns about.
+        # Rebase onto whatever landed meanwhile and retry; if it still will not go, fail
+        # the job rather than report success.
+        for attempt in 1 2 3; do
+          if git push origin HEAD:main; then
+            exit 0
+          fi
+          echo "push rejected (attempt $attempt), rebasing onto origin/main"
+          git fetch origin main
+          git rebase origin/main || exit 1
+        done
+
+        echo "::error::Could not push the catalogue update after 3 attempts"
+        exit 1
+
+    # The catalogue repository is the one this workflow lives in.
+    - name: Rebuild the combined catalogue
+      env:
+        GH_TOKEN: ${{ secrets.plugin-repo-token }}
+        CATALOGUE: ${{ job.workflow_repository }}
+      run: |
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::warning::No plugin-repo-token; ${CATALOGUE} picks this release up on its daily rebuild."
+          exit 0
+        fi
+        gh api --method POST "repos/${CATALOGUE}/dispatches" -f event_type='plugin-updated'
+
+    - name: Summary
+      run: |
+        echo "### Released [${TAG}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG})" >> "$GITHUB_STEP_SUMMARY"

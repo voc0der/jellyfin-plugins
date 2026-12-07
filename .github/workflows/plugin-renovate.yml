@@ -1,0 +1,48 @@
+name: Plugin Renovate
+
+# Shared by every repository in the catalogue, from its own .github/workflows/renovate.yml,
+# which keeps the triggers: when Renovate runs, and which workflows' results wake it, are
+# that repository's to say. See plugin-ci/README.md.
+
+on:
+  workflow_call:
+    inputs:
+      app-client-id:
+        description: Client ID of the GitHub App Renovate acts as (vars.RENOVATE_APP_CLIENT_ID).
+        type: string
+        required: true
+    secrets:
+      app-private-key:
+        description: That App's private key (secrets.RENOVATE_APP_PRIVATE_KEY).
+        required: true
+
+permissions: {}
+
+jobs:
+  renovate:
+    name: Renovate
+    # A pull request from a fork can name its branch renovate/*, so only branches in this
+    # repository count.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+
+    steps:
+    # A GitHub App token rather than GITHUB_TOKEN: pull requests opened with GITHUB_TOKEN
+    # do not trigger workflows, so no checks would run and nothing could auto-merge.
+    - name: Get app token
+      id: app-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ secrets.app-private-key }}
+
+    - name: Renovate
+      uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+      with:
+        token: ${{ steps.app-token.outputs.token }}
+      env:
+        RENOVATE_REPOSITORIES: ${{ github.repository }}
+        RENOVATE_ONBOARDING: 'false'

@@ -32,16 +32,39 @@ jobs:
             build-mode: none
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@v4.39.5
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         languages: ${{ matrix.language }}
         build-mode: ${{ matrix.build-mode }}
         config-file: ./.github/codeql/codeql-config.yml
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v4.39.5
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
+        category: '/language:${{ matrix.language }}'
+        output: sarif-results
+        upload: failure-only
+
+    # actions/untrusted-checkout/medium decides a checkout is of a pull request's head from
+    # the name of its ref: any field with "sha", "head" or "commit" in it. The shared plugin
+    # workflows check this repository out at ${{ job.workflow_sha }}, the commit of the
+    # workflow that is already running, to fetch its own scripts; nothing a pull request
+    # controls. The rule has no suppression comment for workflows and its alerts would come
+    # back whenever those lines move, so drop exactly that rule on exactly those files. The
+    # high-severity variant, and every other rule there, still apply.
+    - name: Filter the shared workflows' self-checkout
+      uses: advanced-security/filter-sarif@2da736ff05ef065cb2894ac6892e47b5eac2c3c0 # v1.1
+      with:
+        patterns: |
+          -.github/workflows/plugin-*.yml:actions/untrusted-checkout/medium
+        input: sarif-results/${{ matrix.language }}.sarif
+        output: sarif-results/${{ matrix.language }}.sarif
+
+    - name: Upload SARIF
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: sarif-results/${{ matrix.language }}.sarif
         category: '/language:${{ matrix.language }}'
