@@ -250,14 +250,6 @@
         "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-imdb-ratings/releases/download/1.0.0.1/IMDb_Ratings_1.0.0.1.zip",
         "checksum": "2ccf540fbccf31b8835f6cdc9eae0ba4",
         "timestamp": "2026-02-26T15:46:27Z"
-      },
-      {
-        "version": "1.0.0.0",
-        "changelog": "Initial release\n- Daily scheduled task with manual trigger\n- IMDb flat file download with 23-hour cache\n- Minimum votes threshold\n- Configurable library types (Movies, TV Series)\n- Web UI configuration page",
-        "targetAbi": "10.11.6.0",
-        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-imdb-ratings/releases/download/1.0.0.0/IMDb_Ratings_1.0.0.0.zip",
-        "checksum": "PLACEHOLDER",
-        "timestamp": "2026-02-26T00:00:00Z"
       }
     ]
   },
@@ -587,14 +579,6 @@
         "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-proxy/releases/download/1.0.0.1/Seerr_Proxy_1.0.0.1.zip",
         "checksum": "6c05ba89b08fadb01caa116fc3243e6d",
         "timestamp": "2026-06-05T19:23:02Z"
-      },
-      {
-        "version": "1.0.0.0",
-        "changelog": "Initial release\n- Authenticated Jellyfin endpoints for status, linked user lookup, and media requests\n- Server-side Seerr API key storage\n- Jellyfin user to Seerr user resolution through /api/v1/user/jellyfin/{jellyfinUserId}\n- Seerr requests submitted with server-derived X-API-User\n- Dashboard configuration page",
-        "targetAbi": "10.11.6.0",
-        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-proxy/releases/download/1.0.0.0/Seerr_Proxy_1.0.0.0.zip",
-        "checksum": "PLACEHOLDER",
-        "timestamp": "2026-06-05T00:00:00Z"
       }
     ]
   },
