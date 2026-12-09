@@ -868,6 +868,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-ytdl-material/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.5",
+        "changelog": "## What's Changed\n\n- refactor: address CodeQL notes on the music video switch (05397b9)\n- fix(playlists): rename a playlist before replacing its items (8f14426)\n- feat(library): make the library a Music Videos library, with a Playlists view (76487df)\n- chore(deps): pin dependencies (#12) (bcf6683)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#11) (800336c)\n- chore(deps): update all non-major dependencies (bc15234)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.4...1.0.0.5\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-ytdl-material/releases/download/1.0.0.5/ytdl-material_1.0.0.5.zip",
+        "checksum": "bf0c761afd964364f0302f64525799ef",
+        "timestamp": "2026-12-09T17:25:52Z"
+      },
+      {
         "version": "1.0.0.4",
         "changelog": "## What's Changed\n\n- feat(access): let users show all libraries when the admin allows it (228d78a)\n- docs(readme): shorten badge labels so the badges fit on one line (01fba7e)\n- docs(readme): restyle badges as flat-square with logos (25946f9)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.3...1.0.0.4\n",
         "targetAbi": "12.0.0.0",
