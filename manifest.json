@@ -426,6 +426,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-integration/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.4",
+        "changelog": "## What's Changed\n\n- feat(requests): request all seasons when none is chosen (db8a652)\n- chore(deps): pin dependencies (#14) (0a99ded)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#13) (414efff)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.3...1.0.0.4\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-integration/releases/download/1.0.0.4/Seerr_Integration_1.0.0.4.zip",
+        "checksum": "7443b89cd3d13f80337eb7851e112f3e",
+        "timestamp": "2026-12-11T18:55:45Z"
+      },
+      {
         "version": "1.0.0.3",
         "changelog": "## What's Changed\n\n- fix(nav): keep the phone side menu on Requests (c326eae)\n- chore(deps): update renovatebot/github-action action to v48 (ad06b3c)\n- chore(deps): update all non-major dependencies (17e5a27)\n- docs(readme): shorten badge labels so the badges fit on one line (f0754cb)\n- docs(readme): restyle badges as flat-square with logos (cca3707)\n- chore(deps): update github/codeql-action action to v4.39.5 (#8) (76e16ce)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#7) (a75329a)\n- chore(deps): update github/codeql-action action to v4.39.4 (#6) (2fda0a1)\n- chore(deps): update all non-major dependencies (#2) (d2fb01f)\n- chore(deps): update dependency dotnet-sdk to v11 (cf1992e)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.2...1.0.0.3\n",
         "targetAbi": "12.0.0.0",
