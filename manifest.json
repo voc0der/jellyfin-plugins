@@ -262,6 +262,14 @@
     "owner": "voc0der",
     "versions": [
       {
+        "version": "1.0.0.33",
+        "changelog": "## What's Changed\n\n- test(retention): open and close the older ledger without an unread local (e2f9cd6)\n- test(coverage): cover the model gate, collection, cancellation and retention edges, and hold 98.5% (ad2a0a9)\n- refactor(plans): drop the plan reader left behind by the apply task (60a1317)\n- test(coverage): measure each suite's own code, cover the write checks, and hold 95% (#96) (18f4fce)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#95) (0850ed3)\n- refactor(ci): leave the catalogue audit to jellyfin-plugins (#94) (8edbe92)\n- chore(deps): pin dependencies (#93) (b80ab86)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#92) (487b601)\n- chore(renovate): keep EF Core majors out until the Jellyfin bump (cdd85b3)\n- chore(deps): update all non-major dependencies (#87) (7079f95)\n- chore(deps): update dependency dotnet-sdk to v11 (#89) (1f0a4dd)\n- chore(deps): update dependency microsoft.entityframeworkcore.sqlite to v10.0.15 (#88) (9d02ecd)\n- chore(deps): update renovatebot/github-action action to v48 (#91) (9a0f227)\n- docs(readme): shorten badge labels so the badges fit on one line (2e6b298)\n- docs(readme): restyle badges as flat-square with logos (8d5f06b)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#85) (2811efe)\n- chore(deps): update all non-major dependencies (#84) (08072bc)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#83) (121c054)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#82) (d9262e7)\n- chore(deps): update all non-major dependencies (#81) (1125e77)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#80) (875223f)\n- docs(readme): show Jellyfin 12.4 in the version badge (#79) (e4b8314)\n- chore(release): update the plugin catalogues for version 1.0.0.32 (966f7e8)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-restore-userdata-after-move/compare/1.0.0.32...1.0.0.33\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-restore-userdata-after-move/releases/download/1.0.0.33/RestoreUserDataAfterMove_1.0.0.33_jellyfin-12.0.0.zip",
+        "checksum": "40640b6f80599495770d3e8ea24c170e",
+        "timestamp": "2026-12-15T12:47:51Z"
+      },
+      {
         "version": "1.0.0.32",
         "changelog": "## What's Changed\n\n- chore(deps): update jellyfin packages (#78) (7991a12)\n- chore(deps): update renovatebot/github-action action to v46.3.11 (#77) (15b86e1)\n- chore(deps): update renovatebot/github-action action to v46.3.10 (#76) (11cc3fb)\n- chore(deps): update renovatebot/github-action action to v46.3.9 (#75) (0503cf3)\n- docs(readme): add since badge (05a5746)\n- fix(icon): use shared Obsidian folds artwork (31d5e3f)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.0 (#72) (f6fff2a)\n- chore(deps): update renovatebot/github-action action to v46.3.8 (#71) (34a0140)\n- fix(docs): align README badges with Session Provisioning (99eb946)\n- chore(deps): update all non-major dependencies (#69) (f0c8472)\n- chore(release): update the plugin catalogues for version 1.0.0.31 (214209b)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-restore-userdata-after-move/compare/1.0.0.31...1.0.0.32\n",
         "targetAbi": "12.0.0.0",
@@ -426,6 +434,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-integration/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.5",
+        "changelog": "## What's Changed\n\n- test(coverage): cover the injector search and a start without the plugin, and hold 98.5% (57bb146)\n- refactor(browser): search for the injector over a list of assemblies (c197fa6)\n- test(coverage): cover uninstalling and a failing settings-save hook, and hold 95% (#17) (5f1d305)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#16) (203b200)\n- chore(release): update the plugin catalogue for 1.0.0.4 (16e9299)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.4...1.0.0.5\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-integration/releases/download/1.0.0.5/Seerr_Integration_1.0.0.5.zip",
+        "checksum": "46d1c4c4e15e10522239976b265e16a2",
+        "timestamp": "2026-12-15T12:47:16Z"
+      },
+      {
         "version": "1.0.0.4",
         "changelog": "## What's Changed\n\n- feat(requests): request all seasons when none is chosen (db8a652)\n- chore(deps): pin dependencies (#14) (0a99ded)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#13) (414efff)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.3...1.0.0.4\n",
         "targetAbi": "12.0.0.0",
@@ -468,6 +484,14 @@
     "overview": "Proxy Seerr API calls through Jellyfin authentication",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-proxy/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.17",
+        "changelog": "## What's Changed\n\n- fix(seerr): report a reply that breaks off or stalls part way as a connection error (5cdaa7c)\n- test(coverage): cover the proxy's failure answers and empty Seerr replies, and hold 98.5% (2835770)\n- ci(lint): fail below 95% line coverage (#75) (5bc2303)\n- chore(deps): update all non-major dependencies (#74) (fe253b7)\n- fix(security): write sanitized runes without a string per character (#73) (353bc87)\n- feat(security): fuzz the proxy end to end, and fix what it found (#72) (adefc6f)\n- fix(catalogue): drop the 1.0.0.0 entry that was never released (#71) (f071309)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#70) (b350971)\n- chore(deps): update renovatebot/github-action action to v48 (#69) (1ea0096)\n- chore(deps): update dotnet monorepo to v11 (#68) (bd26fe0)\n- chore(deps): update all non-major dependencies (#67) (2e17538)\n- docs(readme): shorten badge labels so the badges fit on one line (5d57ef3)\n- docs(readme): restyle badges as flat-square with logos (07ac9ba)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-proxy/compare/1.0.0.16...1.0.0.17\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-proxy/releases/download/1.0.0.17/Seerr_Proxy_1.0.0.17.zip",
+        "checksum": "4f3dcb535a1e5c712226ad7147de36ec",
+        "timestamp": "2026-12-15T12:48:08Z"
+      },
       {
         "version": "1.0.0.16",
         "changelog": "## What's Changed\n\n- feat(certs): allow untrusted certificates via JELLYFIN_ALLOW_UNTRUSTED_CERTIFICATES (#65) (7539f88)\n- chore(deps): update github/codeql-action action to v4.39.5 (#64) (b3c1515)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#63) (204bc5d)\n- chore(deps): update github/codeql-action action to v4.39.4 (#62) (60cfb6d)\n- chore(deps): update all non-major dependencies (#61) (7bbca6b)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#60) (8df9614)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#59) (5edecec)\n- chore(deps): update dependency microsoft.aspnetcore.testhost to 10.0.15 (#58) (82825f3)\n- chore(deps): update all non-major dependencies (#57) (bbfd0c9)\n- chore(deps): update github/codeql-action action to v4.39.3 (#56) (8f98bea)\n- chore(deps): update github/codeql-action action to v4.39.2 (#55) (d42e0f7)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#54) (2ff785c)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-proxy/compare/1.0.0.15...1.0.0.16\n",
@@ -694,6 +718,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-torrent-throttle/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.6",
+        "changelog": "## What's Changed\n\n- test(coverage): cover credential rotation and the client's checks, and hold 98.5% (#41) (a41eea5)\n- test(coverage): cover the plugin identity and service registration, and hold 95% (#40) (135fab3)\n- chore(deps): update all non-major dependencies (#39) (228ad67)\n- chore(deps): pin dependencies (#38) (07f57bf)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#37) (326d66e)\n- chore(deps): update all non-major dependencies (#34) (46a04e8)\n- chore(deps): update dotnet monorepo to v11 (#35) (b1aeb16)\n- chore(deps): update renovatebot/github-action action to v48 (#36) (708999e)\n- docs(readme): shorten badge labels so the badges fit on one line (996b7ac)\n- docs(readme): restyle badges as flat-square with logos (bfce693)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-torrent-throttle/compare/1.0.0.5...1.0.0.6\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-torrent-throttle/releases/download/1.0.0.6/Torrent_Throttle_1.0.0.6.zip",
+        "checksum": "ee60fd19389eb962514871ebf34a9ae7",
+        "timestamp": "2026-12-15T12:47:50Z"
+      },
+      {
         "version": "1.0.0.5",
         "changelog": "## What's Changed\n\n- feat(certs): allow untrusted certificates via JELLYFIN_ALLOW_UNTRUSTED_CERTIFICATES (#32) (a011ded)\n- chore(deps): update github/codeql-action action to v4.39.5 (#31) (b6cef3e)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#30) (125eeb6)\n- chore(deps): update github/codeql-action action to v4.39.4 (#29) (e4c7d84)\n- chore(deps): update all non-major dependencies (#28) (5edf142)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#27) (d4c0bc4)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#26) (1c799a8)\n- chore(deps): update all non-major dependencies to 10.0.15 (#25) (8c86add)\n- chore(deps): update renovatebot/github-action action to v46.3.13 (#24) (c0b0dc2)\n- chore(deps): update dependency xunit.v3.mtp-off to 4.0.3 (#23) (6ad50fd)\n- chore(deps): update github/codeql-action action to v4.39.3 (#22) (3be356d)\n- chore(deps): update github/codeql-action action to v4.39.2 (#21) (fbc1367)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#20) (2f0fca1)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-torrent-throttle/compare/1.0.0.4...1.0.0.5\n",
         "targetAbi": "12.0.0.0",
@@ -744,6 +776,14 @@
     "overview": "Smart transcoding monitor that only alerts for format/codec incompatibility",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-transcode-guard/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.1.60",
+        "changelog": "## What's Changed\n\n- test(coverage): cover the tick, calibration, guard fallbacks and message edges, and hold 98.5% (ccd6f38)\n- refactor(monitor): drop a catch Task.Run never reaches (27f038f)\n- refactor(browser): search for the injector over a list of assemblies (f708ce7)\n- refactor(monitor): read a session's last activity directly (d25da5d)\n- test(coverage): cover the production wiring and failure paths, and hold 95% (12c0440)\n- refactor(events): catch each failure in the event store once (f6d2956)\n- chore(deps): update all non-major dependencies (#113) (b042575)\n- chore(release): update the plugin catalogue for 1.0.1.59 (9e3627e)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-transcode-guard/compare/1.0.1.59...1.0.1.60\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-transcode-guard/releases/download/1.0.1.60/Transcode_Guard_1.0.1.60.zip",
+        "checksum": "e01e65b7f70ebb751d548d5150d02bac",
+        "timestamp": "2026-12-15T12:48:02Z"
+      },
       {
         "version": "1.0.1.59",
         "changelog": "## What's Changed\n\n- test(config-page): cover the bitrate-only messages setting (7f40f11)\n- feat(config): optionally keep bitrate messages for bitrate-only transcodes (208458f)\n- chore(release): update the plugin catalogue for 1.0.1.58 (3ce82b6)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-transcode-guard/compare/1.0.1.58...1.0.1.59\n",
