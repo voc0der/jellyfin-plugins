@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-arr-calendar/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.6",
+        "changelog": "## What's Changed\n\n- test(coverage): cover the controller's refusals, partial replies and support types, and hold 98.5% (86768ea)\n- refactor(browser): search for the injector over a list of assemblies (a4170fd)\n- fix(arr): report a reply that breaks off part way as a connection error (19b8124)\n- ci(lint): fail below 95% line coverage (#17) (8901b4c)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#16) (f25ef99)\n- chore(deps): pin dependencies (#15) (a709051)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#14) (4bae19f)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.5...1.0.0.6\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-arr-calendar/releases/download/1.0.0.6/Arr_Calendar_1.0.0.6.zip",
+        "checksum": "b97187373fe42e1334c3cee90ebe2c74",
+        "timestamp": "2026-12-15T12:49:08Z"
+      },
+      {
         "version": "1.0.0.5",
         "changelog": "## What's Changed\n\n- fix(nav): keep the phone side menu on the Calendar (8a9a770)\n- chore(deps): update renovatebot/github-action action to v48 (06ff917)\n- chore(deps): update all non-major dependencies (4869457)\n- docs(readme): shorten badge labels so the badges fit on one line (51744a3)\n- docs(readme): restyle badges as flat-square with logos (e24799b)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.4...1.0.0.5\n",
         "targetAbi": "12.0.0.0",
@@ -59,6 +67,14 @@
     "overview": "Scheduled task that keeps Jellyfin community ratings in sync with IMDb",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-imdb-ratings/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.25",
+        "changelog": "## What's Changed\n\n- test(coverage): cover index cache races, file cleanup failures and odd IDs, and hold 98.5% (dd6f9de)\n- refactor(providers): catch each file-cleanup failure once (fdb51fb)\n- test(coverage): cover index rechecks and a failed index write, and hold 95% (#94) (ee83aec)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#93) (e12e19f)\n- fix(catalogue): drop the 1.0.0.0 entry that was never released (#92) (4bbe860)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#91) (42d1e31)\n- chore(deps): update all non-major dependencies (#90) (34aed28)\n- chore(deps): update renovatebot/github-action action to v48.0.1 (#89) (213d33f)\n- docs(readme): shorten badge labels so the badges fit on one line (4375ed4)\n- docs(readme): restyle badges as flat-square with logos (60709d8)\n- chore(deps): update dependency dotnet-sdk to v11 (#86) (6f2327e)\n- chore(deps): update renovatebot/github-action action to v48 (#87) (075a95c)\n- chore(deps): update github/codeql-action action to v4.39.5 (#85) (643e151)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#84) (b38a132)\n- chore(deps): update github/codeql-action action to v4.39.4 (#83) (da08d29)\n- chore(deps): update all non-major dependencies (#82) (270b32c)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#81) (ca37189)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#80) (7a8565f)\n- chore(deps): update all non-major dependencies (#79) (52f0568)\n- chore(deps): update github/codeql-action action to v4.39.3 (#78) (b4de5be)\n- chore(deps): update github/codeql-action action to v4.39.2 (#77) (3efd1fd)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#76) (d364e0c)\n- chore(deps): update renovatebot/github-action action to v46.3.11 (#75) (02ae11d)\n- chore(deps): update renovatebot/github-action action to v46.3.10 (#74) (4aa04e8)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-imdb-ratings/compare/1.0.0.24...1.0.0.25\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-imdb-ratings/releases/download/1.0.0.25/IMDb_Ratings_1.0.0.25.zip",
+        "checksum": "773f3bba97e4cae2e17c39c68a0ddac9",
+        "timestamp": "2026-12-15T12:49:10Z"
+      },
       {
         "version": "1.0.0.24",
         "changelog": "## What's Changed\n\n- fix(download): download again after a failed run (#73) (2413d97)\n- chore(deps): update github/codeql-action action to v4.39.1 (#72) (f909123)\n- chore(deps): update renovatebot/github-action action to v46.3.9 (#71) (e1ebb8b)\n- docs(readme): add since badge (c36386c)\n- fix(icon): use shared Obsidian folds artwork (f912bec)\n- chore(deps): update github/codeql-action action to v4.39.0 (#68) (ee091ce)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.0 (#67) (959cafd)\n- chore(deps): update renovatebot/github-action action to v46.3.8 (#66) (740c6f1)\n- fix(docs): align README badges with Session Provisioning (658ca2c)\n- chore(deps): update all non-major dependencies (#64) (d9e39cc)\n- chore(deps): update github/codeql-action action to v4.38.3 (#63) (a16af59)\n- test(coverage): cover refresh and provider workflows (437f631)\n- chore(deps): update renovatebot/github-action action to v46.3.7 (#61) (2a92071)\n- chore(deps): update renovatebot/github-action action to v46.3.6 (#60) (8df8ebc)\n- chore(deps): update renovatebot/github-action action to v46.3.5 (#59) (11ea37a)\n- docs(contributing): stop naming a specific AI in the LLM disclosure (b025086)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-imdb-ratings/compare/1.0.0.23...1.0.0.24\n",
@@ -623,6 +639,14 @@
     "owner": "voc0der",
     "versions": [
       {
+        "version": "1.0.0.5",
+        "changelog": "## What's Changed\n\n- ci(lint): fail below 98.5% line coverage (#51) (1bed1b9)\n- test(coverage): cover the plugin identity and the mint audit line, and hold 95% (#50) (727f717)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#49) (233328a)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#48) (95ff574)\n- chore(deps): update all non-major dependencies (#45) (dc263c4)\n- chore(deps): update dependency dotnet-sdk to v11 (#46) (f880d91)\n- chore(deps): update renovatebot/github-action action to v48 (#47) (943b0f5)\n- docs(readme): shorten badge labels so the badges fit on one line (2526be1)\n- docs(readme): restyle badges as flat-square with logos (ab4ca99)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#43) (d028239)\n- chore(deps): update all non-major dependencies (#42) (7b4c1f0)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#41) (9c9d1ff)\n- chore(deps): update dependency stylecop.analyzers to 1.3.180 (#40) (4180d61)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#39) (4184511)\n- chore(deps): update all non-major dependencies (#38) (007bee4)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#37) (111a256)\n- docs(readme): show Jellyfin 12.4 in the version badge (#36) (57a3cbd)\n- chore(release): update the plugin catalogue for version 1.0.0.4 (b0dc4a8)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-session-provisioning/compare/1.0.0.4...1.0.0.5\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-session-provisioning/releases/download/1.0.0.5/SessionProvisioning_1.0.0.5_jellyfin-12.4.0.zip",
+        "checksum": "28491dfee72697dc88ca8fdc24ea15a2",
+        "timestamp": "2026-12-15T12:48:57Z"
+      },
+      {
         "version": "1.0.0.4",
         "changelog": "## What's Changed\n\n- chore(deps): update dependency jellyfin.controller to v12.4.0 (#35) (5ead19e)\n- chore(deps): update renovatebot/github-action action to v46.3.11 (#34) (d96ecdf)\n- chore(deps): update renovatebot/github-action action to v46.3.10 (#33) (9519b52)\n- chore(deps): update renovatebot/github-action action to v46.3.9 (#32) (5bfa101)\n- docs(readme): add since badge (50e93f5)\n- fix(icon): use shared Obsidian folds artwork (ede6258)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.0 (#29) (e67bed3)\n- chore(deps): update renovatebot/github-action action to v46.3.8 (#28) (7e5b474)\n- chore(deps): update all non-major dependencies (#27) (f773c1f)\n- chore(deps): update renovatebot/github-action action to v46.3.7 (#26) (7d9774e)\n- chore(deps): update renovatebot/github-action action to v46.3.6 (#25) (e2ec3e4)\n- chore(deps): update renovatebot/github-action action to v46.3.5 (#24) (17e9707)\n- docs(readme): coverage badge 95% -> 92% (9224acb)\n- chore(deps): move the tests to xunit.v3 (53fb772)\n- chore(deps): hold Jellyfin updates for approval on the Dependency Dashboard (aeae214)\n- chore(deps): check osv.dev and Dependabot alerts for vulnerabilities (3176930)\n- chore(deps): note that security fixes now come from Renovate (05e2b18)\n- chore(deps): update renovatebot/github-action action to v46.3.4 (#17) (ae1cdfb)\n- chore(deps): move dependency updates from Dependabot to Renovate (5033f07)\n- docs(readme): add a Jellyfin version badge (f70439a)\n- chore(ci): release only pull requests labelled release (6d5b304)\n- chore: Bump coverlet.collector from 10.0.1 to 10.1.0 (abe372c)\n- chore: Bump Microsoft.NET.Test.Sdk from 18.10.0 to 18.10.1 (08b1f24)\n- chore: Bump Microsoft.NET.Test.Sdk from 18.9.0 to 18.10.0 (ace2cc5)\n- chore(release): update the plugin catalogue for version 1.0.0.3 (fccf358)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-session-provisioning/compare/1.0.0.3...1.0.0.4\n",
         "targetAbi": "12.0.0.0",
@@ -931,6 +955,14 @@
     "overview": "Your ytdl-material library, inside Jellyfin",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-ytdl-material/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.6",
+        "changelog": "## What's Changed\n\n- test(coverage): cover the rename, sync edges, writers, parsers and failure answers, and hold 98.5% (185d2d6)\n- refactor(library): let the rename find its controller through a lookup (3431425)\n- fix(ytdl): report a reply that breaks off part way as a connection error (6e70b7f)\n- test(coverage): cover playback and synchronization failure paths, and hold 95% (#15) (1db9345)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#14) (e5a5847)\n- chore(release): update the plugin catalogue for 1.0.0.5 (cc823c6)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.5...1.0.0.6\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-ytdl-material/releases/download/1.0.0.6/ytdl-material_1.0.0.6.zip",
+        "checksum": "6c39cf111ba4237ab1746dc92dbff7c7",
+        "timestamp": "2026-12-15T12:49:12Z"
+      },
       {
         "version": "1.0.0.5",
         "changelog": "## What's Changed\n\n- refactor: address CodeQL notes on the music video switch (05397b9)\n- fix(playlists): rename a playlist before replacing its items (8f14426)\n- feat(library): make the library a Music Videos library, with a Playlists view (76487df)\n- chore(deps): pin dependencies (#12) (bcf6683)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#11) (800336c)\n- chore(deps): update all non-major dependencies (bc15234)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.4...1.0.0.5\n",
