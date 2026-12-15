@@ -22,9 +22,11 @@ on:
         type: string
         default: 11.0.x
       fail-on-findings:
-        description: Fail the job when the scan finds anything, rather than only report it.
+        description: >-
+          Fail the job while code scanning holds an open alert from this scan, rather than
+          only report it. An alert dismissed in code scanning stops counting.
         type: boolean
-        default: false
+        default: true
 
 permissions: {}
 
@@ -114,13 +116,27 @@ jobs:
         sarif_file: sarif-results/${{ matrix.language }}.sarif
         category: '/language:${{ matrix.language }}'
 
-    - name: Fail on any CodeQL finding
+    # Code scanning's own check stays green for warnings and notes, so an alert can sit on a
+    # pull request without turning anything red. This step is red while any alert from this
+    # language is open on this ref. It asks code scanning rather than counting the SARIF,
+    # because the SARIF still carries alerts dismissed there as a false positive or won't
+    # fix. Upload SARIF waits for processing, so the answer reflects this run.
+    - name: Fail on an open CodeQL alert
       if: inputs.fail-on-findings
       env:
-        SARIF_FILE: sarif-results/${{ matrix.language }}.sarif
+        GH_TOKEN: ${{ github.token }}
+        CATEGORY: /language:${{ matrix.language }}
       run: |
-        findings=$(jq '[.runs[].results[]?] | length' "$SARIF_FILE")
-        if (( findings > 0 )); then
-          echo "::error::CodeQL reported $findings finding(s). See the uploaded code scanning results for details."
+        alerts=$(gh api --paginate \
+          "repos/${GITHUB_REPOSITORY}/code-scanning/alerts?ref=${GITHUB_REF}&tool_name=CodeQL&per_page=100" \
+          | jq -r '.[] | select(.state != "dismissed"
+                               and .most_recent_instance.state == "open"
+                               and .most_recent_instance.category == env.CATEGORY)
+                      | .most_recent_instance as $at
+                      | "::error file=\($at.location.path),line=\($at.location.start_line),title=\(.rule.id)::\($at.message.text) \(.html_url)"')
+        if [ -n "$alerts" ]; then
+          printf '%s\n' "$alerts"
+          echo "::error::$(grep -c . <<< "$alerts") open CodeQL alert(s) for ${CATEGORY} on ${GITHUB_REF}. Fix them, or dismiss them in code scanning."
           exit 1
         fi
+        echo "No open CodeQL alerts for ${CATEGORY} on ${GITHUB_REF}."

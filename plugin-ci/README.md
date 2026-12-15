@@ -147,8 +147,10 @@ jobs:
 
 with `permissions: { actions: read, contents: read, security-events: write }`. `languages`
 defaults to `["csharp", "javascript", "actions"]`; drop `javascript` for a plugin without pages,
-since a language with no source fails the scan. `fail-on-findings: true` fails the job on any
-result instead of only reporting it.
+since a language with no source fails the scan. Each language's job goes red while code
+scanning holds an open alert from it on the run's ref, whatever the alert's severity; one
+dismissed there as a false positive or won't fix stops counting. `fail-on-findings: false`
+only reports them instead.
 
 `actions/unpinned-tag` flags any reusable workflow called at a branch, which every plugin's
 call to these workflows is, on purpose. The scan drops exactly those results and keeps the
