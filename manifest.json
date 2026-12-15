@@ -956,6 +956,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-ytdl-material/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.7",
+        "changelog": "## What's Changed\n\n- feat(library): keep audio-only media to its playlists, on by default (0c63d47)\n- chore(release): update the plugin catalogue for 1.0.0.6 (813b7ee)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.6...1.0.0.7\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-ytdl-material/releases/download/1.0.0.7/ytdl-material_1.0.0.7.zip",
+        "checksum": "e5b0d62b563e252bb83695447e19832f",
+        "timestamp": "2026-12-15T19:36:34Z"
+      },
+      {
         "version": "1.0.0.6",
         "changelog": "## What's Changed\n\n- test(coverage): cover the rename, sync edges, writers, parsers and failure answers, and hold 98.5% (185d2d6)\n- refactor(library): let the rename find its controller through a lookup (3431425)\n- fix(ytdl): report a reply that breaks off part way as a connection error (6e70b7f)\n- test(coverage): cover playback and synchronization failure paths, and hold 95% (#15) (1db9345)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#14) (e5a5847)\n- chore(release): update the plugin catalogue for 1.0.0.5 (cc823c6)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.5...1.0.0.6\n",
         "targetAbi": "12.0.0.0",
