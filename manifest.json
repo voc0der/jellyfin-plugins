@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-arr-calendar/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.7",
+        "changelog": "## What's Changed\n\n- test(android): drive the menu hint in the official Jellyfin Android app (7f438be)\n- test(e2e): build Seerr Integration from a checkout with SEERR_INTEGRATION_DIR (bcb39c4)\n- feat(hint): point users to the Calendar with an optional menu hint, after Requests (a41bf81)\n- chore(release): update the plugin catalogue for 1.0.0.6 (d0355ba)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.6...1.0.0.7\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-arr-calendar/releases/download/1.0.0.7/Arr_Calendar_1.0.0.7.zip",
+        "checksum": "580b6647a9020bb3c264ffd7e814830c",
+        "timestamp": "2026-12-17T22:44:14Z"
+      },
+      {
         "version": "1.0.0.6",
         "changelog": "## What's Changed\n\n- test(coverage): cover the controller's refusals, partial replies and support types, and hold 98.5% (86768ea)\n- refactor(browser): search for the injector over a list of assemblies (a4170fd)\n- fix(arr): report a reply that breaks off part way as a connection error (19b8124)\n- ci(lint): fail below 95% line coverage (#17) (8901b4c)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#16) (f25ef99)\n- chore(deps): pin dependencies (#15) (a709051)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#14) (4bae19f)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.5...1.0.0.6\n",
         "targetAbi": "12.0.0.0",
@@ -449,6 +457,14 @@
     "overview": "Discover and request movies and series from Seerr inside Jellyfin",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-integration/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.6",
+        "changelog": "## What's Changed\n\n- test(android): drive the menu hint in the official Jellyfin Android app (c4f3859)\n- feat(hint): point users to Requests with an optional menu hint (1b04ca7)\n- chore(release): update the plugin catalogue for 1.0.0.5 (779356a)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.5...1.0.0.6\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-integration/releases/download/1.0.0.6/Seerr_Integration_1.0.0.6.zip",
+        "checksum": "fc7a762ce607761c30b1a246d6045106",
+        "timestamp": "2026-12-17T22:44:19Z"
+      },
       {
         "version": "1.0.0.5",
         "changelog": "## What's Changed\n\n- test(coverage): cover the injector search and a start without the plugin, and hold 98.5% (57bb146)\n- refactor(browser): search for the injector over a list of assemblies (c197fa6)\n- test(coverage): cover uninstalling and a failing settings-save hook, and hold 95% (#17) (5f1d305)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#16) (203b200)\n- chore(release): update the plugin catalogue for 1.0.0.4 (16e9299)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.4...1.0.0.5\n",
