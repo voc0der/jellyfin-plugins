@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-arr-calendar/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.8",
+        "changelog": "## What's Changed\n\n- fix(hint): sit beside the menu button inside the app bar on phones (1638970)\n- chore(release): update the plugin catalogue for 1.0.0.7 (d4a29c1)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.7...1.0.0.8\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-arr-calendar/releases/download/1.0.0.8/Arr_Calendar_1.0.0.8.zip",
+        "checksum": "228de2d0d1006b93c988233d5fe2ae0b",
+        "timestamp": "2026-12-18T19:43:02Z"
+      },
+      {
         "version": "1.0.0.7",
         "changelog": "## What's Changed\n\n- test(android): drive the menu hint in the official Jellyfin Android app (7f438be)\n- test(e2e): build Seerr Integration from a checkout with SEERR_INTEGRATION_DIR (bcb39c4)\n- feat(hint): point users to the Calendar with an optional menu hint, after Requests (a41bf81)\n- chore(release): update the plugin catalogue for 1.0.0.6 (d0355ba)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.6...1.0.0.7\n",
         "targetAbi": "12.0.0.0",
@@ -457,6 +465,14 @@
     "overview": "Discover and request movies and series from Seerr inside Jellyfin",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-integration/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.7",
+        "changelog": "## What's Changed\n\n- fix(hint): sit beside the menu button inside the app bar on phones (1dc00a4)\n- chore(release): update the plugin catalogue for 1.0.0.6 (9231529)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.6...1.0.0.7\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-integration/releases/download/1.0.0.7/Seerr_Integration_1.0.0.7.zip",
+        "checksum": "db9643e15c3f5a462d30beec8d6b36e2",
+        "timestamp": "2026-12-18T19:42:56Z"
+      },
       {
         "version": "1.0.0.6",
         "changelog": "## What's Changed\n\n- test(android): drive the menu hint in the official Jellyfin Android app (c4f3859)\n- feat(hint): point users to Requests with an optional menu hint (1b04ca7)\n- chore(release): update the plugin catalogue for 1.0.0.5 (779356a)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.5...1.0.0.6\n",
