@@ -86,7 +86,7 @@ done
 repository="${REPOSITORY:-${GITHUB_REPOSITORY:-}}"
 if [ -z "$repository" ]; then
   repository="$(git remote get-url origin 2>/dev/null \
-    | sed -nE 's#^(https://github\.com/|git@github\.com:)([^/]+/[^/]+)$#\2#p' | sed 's/\.git$//')"
+    | sed -nE 's#^(https://github\.com/|git@github\.com:)([^/]+/[^/]+)$#\2#p' | sed 's/\.git$//')" || true
 fi
 if [ -z "$repository" ]; then
   echo "Cannot tell which repository this is; set REPOSITORY=owner/repo." >&2

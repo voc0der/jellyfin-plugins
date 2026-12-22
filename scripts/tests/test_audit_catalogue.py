@@ -12,6 +12,7 @@ import http.server
 import json
 import os
 import pathlib
+import pty
 import shutil
 import subprocess
 import tempfile
@@ -37,13 +38,15 @@ class Api(http.server.BaseHTTPRequestHandler):
     """Answers the two contents-API calls the audit makes."""
 
     catalogues = {}
+    authorizations = set()
 
     def do_GET(self):
+        self.authorizations.add(self.headers.get("Authorization"))
         path = urllib.parse.urlparse(self.path).path
         prefix = f"/repos/{REPO}/contents"
         if path == prefix:
             body = json.dumps([{"type": "file", "name": name} for name in self.catalogues])
-        elif path.startswith(prefix + "/") and path[len(prefix) + 1:] in self.catalogues:
+        elif path.startswith(prefix + "/") and self.catalogues.get(path[len(prefix) + 1:]):
             body = self.catalogues[path[len(prefix) + 1:]]
         else:
             self.send_error(404)
@@ -71,6 +74,7 @@ class Audit(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.cache = self.root / "cache"
         Api.catalogues = {}
+        Api.authorizations = set()
 
         # The plugin's history: the commit a release is built from, a catalogue-only commit
         # on top of it, and a code change after that.
@@ -99,25 +103,33 @@ class Audit(unittest.TestCase):
         self.sources = self.root / "sources.txt"
         self.sources.write_text(f"https://raw.githubusercontent.com/{REPO}/main/manifest.json\n")
 
-    def archive(self, version, *, tag=None, commit=None, meta=None, extra=(), stamp=True):
-        """Builds a release archive, puts it in the audit's cache, and returns its entry."""
+    def archive(self, version, *, tag=None, commit=None, meta=None, extra=(), stamp=True, repo=REPO,
+                files=None):
+        """Builds a release archive, puts it in the audit's cache, and returns its entry.
+
+        files replaces everything in it: a name in the archive to what it holds.
+        """
         tag = tag or version
         commit = commit or self.built
         folder = f"Example_{version}"
-        url = f"https://github.com/{REPO}/releases/download/{tag}/{folder}.zip"
+        url = f"https://github.com/{repo}/releases/download/{tag}/{folder}.zip"
         cached = self.cache / "archives" / (hashlib.md5(url.encode()).hexdigest()[:16] + ".zip")
         cached.parent.mkdir(parents=True, exist_ok=True)
 
         # An informational-version stamp as the compiler lays it out: a length byte, then
         # "<version>+<commit>".
         stamped = f"1{version}+{commit}" if stamp else version
+        metadata = {"guid": GUID, "name": "Example", "version": version, "targetAbi": "12.0.0.0"}
+        metadata.update(meta or {})
+        if files is None:
+            files = {
+                f"{folder}/Jellyfin.Plugin.Example.dll": b"MZ\x00" + stamped.encode() + b"\x00",
+                f"{folder}/meta.json": json.dumps(metadata),
+                **{f"{folder}/{name}": b"MZ" for name in extra},
+            }
         with zipfile.ZipFile(cached, "w") as archive:
-            archive.writestr(f"{folder}/Jellyfin.Plugin.Example.dll", b"MZ\x00" + stamped.encode() + b"\x00")
-            metadata = {"guid": GUID, "name": "Example", "version": version, "targetAbi": "12.0.0.0"}
-            metadata.update(meta or {})
-            archive.writestr(f"{folder}/meta.json", json.dumps(metadata))
-            for name in extra:
-                archive.writestr(f"{folder}/{name}", b"MZ")
+            for name, content in files.items():
+                archive.writestr(name, content)
         return {
             "version": version,
             "targetAbi": "12.0.0.0",
@@ -128,19 +140,27 @@ class Audit(unittest.TestCase):
     def catalogue(self, *versions, name="manifest.json"):
         Api.catalogues[name] = json.dumps([{"guid": GUID, "name": "Example", "versions": list(versions)}])
 
-    def audit(self, *args):
+    def audit(self, *args, stdout=subprocess.PIPE, **env):
         env = {
-            **os.environ,
+            **{name: value for name, value in os.environ.items() if name != "GITHUB_TOKEN"},
             "AUDIT_CACHE": str(self.cache),
             "AUDIT_GIT_BASE": f"file://{self.root / 'git'}",
             "GITHUB_API_URL": f"http://127.0.0.1:{self.server.server_address[1]}",
+            **env,
         }
-        env.pop("GITHUB_TOKEN", None)
         return subprocess.run([str(SCRIPT), *args, str(self.sources)], env=env,
-                              capture_output=True, text=True)
+                              stdout=stdout, stderr=subprocess.PIPE, text=True)
+
+    def assertUnverified(self, text, **env):
+        """The audit fails on what it cannot trace, unless told to report it instead."""
+        self.assertFailsWith(self.audit(**env), text)
+        result = self.audit("--allow-unverified-provenance", **env)
+        self.assertPasses(result)
+        self.assertIn(f"? {text}", result.stdout)
+        self.assertIn("1 of them were not traced to a commit", result.stdout)
 
     def assertPasses(self, result):
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 0, (result.stdout or "") + result.stderr)
 
     def assertFailsWith(self, result, text):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -206,6 +226,95 @@ class Audit(unittest.TestCase):
         broken["checksum"] = "0" * 32
         self.catalogue(broken, name="manifest-older.json")
         self.assertFailsWith(self.audit(), "manifest-older.json 1.0.0.2: checksum mismatch")
+
+    def test_an_archive_that_cannot_be_fetched(self):
+        entry = self.archive("1.0.0.1")
+        entry["sourceUrl"] = f"http://127.0.0.1:{self.server.server_address[1]}/gone.zip"
+        self.catalogue(entry)
+        self.assertFailsWith(self.audit(), "the published sourceUrl could not be fetched")
+
+    def test_an_archive_that_is_not_one_folder(self):
+        for files in ({"Jellyfin.Plugin.Example.dll": b"MZ"}, {"One/a.dll": b"MZ", "Two/b.dll": b"MZ"}):
+            self.catalogue(self.archive("1.0.0.1", files=files))
+            self.assertFailsWith(self.audit(), "the archive is not one top-level folder")
+
+    def test_an_archive_without_the_plugin(self):
+        self.catalogue(self.archive("1.0.0.1", files={"Example/Other.dll": b"MZ"}))
+        self.assertFailsWith(self.audit(), "the archive holds no Jellyfin.Plugin.*.dll")
+
+    def test_an_archive_without_meta_json(self):
+        dll = b"MZ\x001.0.0.1+" + self.built.encode() + b"\x00"
+        self.catalogue(self.archive("1.0.0.1", files={"Example/Jellyfin.Plugin.Example.dll": dll}))
+        result = self.audit()
+        self.assertPasses(result)
+        self.assertIn("no meta.json in this archive", result.stdout)
+
+    def test_assemblies_built_from_different_commits(self):
+        self.catalogue(self.archive("1.0.0.1", files={
+            f"Example/Jellyfin.Plugin.{name}.dll": b"MZ\x001.0.0.1+" + commit.encode() + b"\x00"
+            for name, commit in (("A", self.built), ("B", "b" * 40))}))
+        self.assertFailsWith(self.audit(), "assemblies were built from different commits")
+
+    def test_an_archive_released_by_another_repository(self):
+        self.catalogue(self.archive("1.0.0.1", repo="someone/else"))
+        self.assertFailsWith(self.audit(), f"the sourceUrl is not a release of {REPO}")
+
+    def test_a_plugin_that_cannot_be_cloned(self):
+        self.catalogue(self.archive("1.0.0.1"))
+        self.assertUnverified(f"{REPO} could not be cloned", AUDIT_GIT_BASE=f"file://{self.root}/gone")
+
+    def test_a_tag_that_does_not_exist(self):
+        self.catalogue(self.archive("1.0.0.9"))
+        self.assertUnverified("release tag 1.0.0.9 could not be resolved")
+
+    def test_a_tag_made_after_the_cached_clone(self):
+        self.catalogue(self.archive("1.0.0.1"))
+        self.assertPasses(self.audit())
+        git("tag", "1.0.0.4", self.built, cwd=self.root / "git" / f"{REPO}.git")
+        self.catalogue(self.archive("1.0.0.4"))
+        self.assertPasses(self.audit())
+
+    def test_a_build_whose_commit_is_gone(self):
+        self.catalogue(self.archive("1.0.0.1", commit="c" * 40))
+        self.assertUnverified("the archive was built from cccccccccccc, which could not be obtained")
+
+    def test_a_source_that_is_not_on_github(self):
+        self.sources.write_text("https://example.org/manifest.json  # somewhere else\n")
+        self.assertFailsWith(self.audit(), "not a raw.githubusercontent.com source: https://example.org/manifest.json")
+
+    def test_a_repository_whose_catalogues_cannot_be_listed(self):
+        self.sources.write_text("\nhttps://raw.githubusercontent.com/example/gone/main/manifest.json\n")
+        self.assertFailsWith(self.audit(), "could not list example/gone's catalogue files")
+
+    def test_a_catalogue_that_cannot_be_fetched(self):
+        Api.catalogues["manifest.json"] = None
+        self.assertFailsWith(self.audit(), f"could not fetch {REPO}/manifest.json")
+
+    def test_the_token_is_sent_to_the_api_when_there_is_one(self):
+        self.catalogue(self.archive("1.0.0.1"))
+        self.assertPasses(self.audit())
+        self.assertEqual(Api.authorizations, {None})
+        Api.authorizations.clear()
+        self.assertPasses(self.audit(GITHUB_TOKEN="a-token"))
+        self.assertEqual(Api.authorizations, {"Bearer a-token"})
+
+    def test_mistaken_arguments_are_refused(self):
+        result = self.audit("--fast")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unknown option: --fast", result.stderr)
+        self.sources.unlink()
+        result = self.audit()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("no such sources list", result.stderr)
+
+    def test_a_terminal_gets_colours(self):
+        self.catalogue(self.archive("1.0.0.1"))
+        self.assertNotIn("\033[", self.audit().stdout)
+        terminal, stdout = pty.openpty()
+        self.addCleanup(os.close, terminal)
+        with os.fdopen(stdout, "w") as stdout:
+            self.assertPasses(self.audit(stdout=stdout))
+            self.assertIn(b"\033[32m", os.read(terminal, 65536))
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ To change what the catalogue publishes, change `sources.txt` and let the workflo
 | `README.md` | Generated between the `<!-- BEGIN PLUGIN TABLE -->` / `<!-- END PLUGIN TABLE -->` markers. Prose outside them is hand-written and preserved. |
 | `projects.txt` | A note of where each plugin is checked out locally. Not used by any script. |
 | `screenshots/` | Renders each plugin's config page. See `screenshots/README.md`. |
-| `scripts/` | The two generators, the publisher CI calls, the catalogue audit, and the screenshot wrapper. |
+| `scripts/` | The two generators, the publisher CI calls, the catalogue audit, the screenshot wrapper, the shell coverage tool, and their tests. |
 | `plugin-ci/` | The scripts behind the shared plugin workflows, and their tests. |
 | `.github/workflows/plugin-*.yml` | The reusable workflows every plugin's CI calls. |
 
@@ -139,10 +139,37 @@ The plugins call `.github/workflows/plugin-*.yml` at `main`, so a change merged 
 every plugin on its next run, with no pull request in the plugin's repository. That makes this
 repository's own checks the only gate in front of all of them.
 `.github/workflows/shared-ci.yml` runs on every pull request and push to `main`: shellcheck over
-the scripts, the tests in `plugin-ci/tests`, `plugin-ci/check-workflows.py` over this
-repository's workflows, and actionlint over all of them. A change to a shared workflow that a
-plugin will exercise differently from these tests, such as the publish half of a release, is
-worth trying from one plugin's pull request first, calling the branch instead of `main`.
+the scripts, the tests in `plugin-ci/tests` and `scripts/tests` with their
+[coverage](#test-coverage), `plugin-ci/check-workflows.py` over this repository's workflows, and
+actionlint over all of them. A change to a shared workflow that a plugin will exercise
+differently from these tests, such as the publish half of a release, is worth trying from one
+plugin's pull request first, calling the branch instead of `main`.
+
+### Test coverage
+
+Shared CI fails when the tests cover less than 99.5% of the lines of the Python scripts, or of
+the shell scripts, in `plugin-ci/` and `scripts/`. That is the floor the plugins hold their C#
+to, and the same script enforces it. To measure it yourself, from the root:
+
+```bash
+python3 -m venv --system-site-packages ~/.venvs/jellyfin-plugins
+. ~/.venvs/jellyfin-plugins/bin/activate
+pip install -r scripts/requirements.txt PyYAML
+
+rm -rf coverage
+for suite in plugin-ci/tests scripts/tests; do
+  scripts/shell-coverage.py coverage/shell plugin-ci/*.sh scripts/*.sh -- \
+    coverage run -m unittest discover -s "$suite"
+done
+coverage combine && coverage xml && coverage report --show-missing
+python3 plugin-ci/coverage.py coverage --minimum 99.5 --title Coverage
+```
+
+`scripts/shell-coverage.py` measures the shell scripts. It lists each script's lines that did
+not run. A line counts as run when any statement starting on it did, so `[ -n "$x" ] || exit 1`
+on one line counts even if it never exits. The jq, awk and Python programs inside the scripts
+are part of the statement that runs them and are not measured on their own. Neither is the
+screenshot harness in `screenshots/`: it needs Docker and a browser, and nothing in CI runs it.
 
 ### Code scanning and dependency updates
 
@@ -159,10 +186,10 @@ takes the shared workflows fetching their own scripts at `job.workflow_sha` for 
 a pull request's head, by the `sha` in the name. `codeql.yml` says why next to the filter.
 
 Renovate (`.github/workflows/renovate.yml`, which runs the same shared job as the plugins,
-configured in `.github/renovate.json5`) keeps the GitHub Actions and the screenshot harness's
-npm packages up to date. An Actions bump here is a bump for every plugin. Minor and patch updates
-merge on their own once every check passes and the release is 3 days old (7 for the
-screenshot harness). Majors wait for approval on the Dependency Dashboard issue. Security
+configured in `.github/renovate.json5`) keeps the GitHub Actions, the coverage tools in
+`scripts/requirements.txt` and the screenshot harness's npm packages up to date. An Actions
+bump here is a bump for every plugin. Minor and patch updates merge on their own once every
+check passes and the release is 3 days old (7 for the screenshot harness). Majors wait for approval on the Dependency Dashboard issue. Security
 fixes skip the wait: Renovate opens them from the repository's Dependabot alerts and from
 osv.dev, and Dependabot's own security-update PRs are off so each fix arrives once. Leave the
 skip marker off when merging an Actions bump by hand: `update-manifest.yml` has no pull

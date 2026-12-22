@@ -35,6 +35,9 @@ def run(script, *args, cwd, env=None, check=None):
     return result
 
 
+ANNOTATE = {"GITHUB_ACTIONS": "true"}
+
+
 def git(*args, cwd):
     subprocess.run(
         ["git", *args],
@@ -59,6 +62,12 @@ class Repository(unittest.TestCase):
         target.write_text(textwrap.dedent(text))
         return target
 
+    def stub(self, name, script):
+        """Puts a program of this name first on the PATH, and returns that PATH."""
+        program = self.write(f"stubs/{name}", "#!/bin/sh\n" + textwrap.dedent(script))
+        program.chmod(0o755)
+        return f"{program.parent}{os.pathsep}{os.environ['PATH']}"
+
     def manifest(self, path="manifest.json", entries=None):
         entries = entries if entries is not None else [self.entry()]
         self.write(path, json.dumps(entries, indent=2))
@@ -82,8 +91,8 @@ class CheckWorkflows(Repository):
     def workflow(self, name, text):
         self.write(f".github/workflows/{name}", text)
 
-    def check(self):
-        return run("check-workflows.py", cwd=self.root)
+    def check(self, **env):
+        return run("check-workflows.py", cwd=self.root, env=env)
 
     def renovate(self, *listed):
         names = "\n".join(f"      - {name}" for name in listed)
@@ -190,6 +199,52 @@ class CheckWorkflows(Repository):
             """)
         self.assertEqual(self.check().returncode, 0)
 
+    def test_a_repository_without_workflows_has_nothing_to_check(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("nothing to check", result.stdout)
+
+    def test_every_way_of_writing_triggers_is_read(self):
+        for name, on in (("One", "pull_request"), ("Several", "[push, pull_request]")):
+            self.workflow(f"{name.lower()}.yml", f"name: {name}\non: {on}\npermissions: {{}}\njobs: {{}}\n")
+        self.workflow("none.yml", "name: None\npermissions: {}\njobs: {}\n")
+        self.renovate("Nothing")
+        result = self.check()
+        self.assertIn('"One" runs on pull requests', result.stderr)
+        self.assertIn('"Several" runs on pull requests', result.stderr)
+        self.assertNotIn('"None" runs on pull requests', result.stderr)
+
+    def test_a_list_that_does_not_wake_renovate_is_left_alone(self):
+        self.lint()
+        self.workflow("after.yml", """\
+            name: After
+            on:
+              workflow_run:
+                workflows: Gone
+                branches: main
+            permissions: {}
+            jobs: {}
+            """)
+        self.workflow("anywhere.yml", """\
+            name: Anywhere
+            on:
+              workflow_run:
+                workflows: [Gone]
+            permissions: {}
+            jobs: {}
+            """)
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_a_file_that_is_not_a_workflow_states_nothing(self):
+        self.workflow("empty.yml", "")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_problems_are_annotated_on_the_workflow(self):
+        self.release("")
+        result = self.check(**ANNOTATE)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("::error file=.github/workflows/release.yml::has no concurrency group", result.stdout)
+
 
 class Coverage(Repository):
     def report(self, project, covered, total, branches=(1, 2)):
@@ -198,8 +253,8 @@ class Coverage(Repository):
                       branches-covered="{branches[0]}" branches-valid="{branches[1]}"/>
             """)
 
-    def coverage(self, *args):
-        return run("coverage.py", "coverage", *args, cwd=self.root)
+    def coverage(self, *args, **env):
+        return run("coverage.py", "coverage", *args, cwd=self.root, env=env)
 
     def test_reports_without_a_floor(self):
         self.report("Example.Tests", 5, 10)
@@ -232,6 +287,36 @@ class Coverage(Repository):
         run("coverage.py", "coverage", cwd=self.root, env={"GITHUB_STEP_SUMMARY": str(summary)}, check=True)
         self.assertIn("## .NET coverage", summary.read_text())
 
+    def test_the_title_can_be_changed(self):
+        self.report("shell", 1, 1)
+        self.assertIn("## Coverage\n", self.coverage("--title", "Coverage").stdout)
+
+    def test_a_floor_that_is_not_a_percentage_is_refused(self):
+        self.report("Example.Tests", 1, 1)
+        self.assertIn("not a number: 'most'", self.coverage("--minimum", "most").stderr)
+        self.assertIn("not a percentage: 101", self.coverage("--minimum", "101").stderr)
+
+    def test_a_report_that_makes_no_sense_fails(self):
+        self.write("coverage/Broken.Tests/abc/coverage.cobertura.xml", "<coverage")
+        self.report("Lines.Tests", 11, 10)
+        self.report("Branches.Tests", 1, 1, branches=(3, 2))
+        result = self.coverage()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr.count("not a usable coverage report"), 3)
+        self.assertIn("lines-covered is outside 0..lines-valid", result.stderr)
+        self.assertIn("branches-covered is outside 0..branches-valid", result.stderr)
+
+    def test_a_report_of_no_lines_does_not_meet_a_floor(self):
+        self.report("Example.Tests", 0, 0)
+        self.assertEqual(self.coverage().returncode, 0)
+        self.assertIn("covers no lines at all", self.coverage("--minimum", "1").stderr)
+
+    def test_failures_are_annotated(self):
+        self.report("Example.Tests", 1, 2)
+        result = self.coverage("--minimum", "99.5", **ANNOTATE)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("::error::Example.Tests: line coverage 50.00% (1/2) is below the required 99.5%", result.stdout)
+
 
 class CheckGuid(Repository):
     def setUp(self):
@@ -240,10 +325,10 @@ class CheckGuid(Repository):
         self.write("Plugin.cs", f'public override Guid Id => Guid.Parse("{GUID}");\n')
         self.write("Configuration/configPage.html", f"<script>var pluginId = '{GUID.upper()}';</script>\n")
 
-    def check(self, guid_files="Plugin.cs Configuration/configPage.html", manifests="manifest.json",
-              repository=REPOSITORY):
-        return run("check-guid.sh", cwd=self.root,
-                   env={"GUID_FILES": guid_files, "MANIFESTS": manifests, "REPOSITORY": repository})
+    def check(self, *args, guid_files="Plugin.cs Configuration/configPage.html", manifests="manifest.json",
+              repository=REPOSITORY, **env):
+        return run("check-guid.sh", *args, cwd=self.root,
+                   env={"GUID_FILES": guid_files, "MANIFESTS": manifests, "REPOSITORY": repository, **env})
 
     def test_one_guid_everywhere_passes(self):
         result = self.check()
@@ -304,6 +389,77 @@ class CheckGuid(Repository):
             self.write(path, f"{template}\n")
         self.manifest(entries=[self.entry(guid=template)])
         self.assertIn("Jellyfin plugin template", self.check().stderr)
+
+    def test_an_unknown_option_is_refused(self):
+        result = self.check("--offline")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage:", result.stderr)
+
+    def test_a_listed_file_that_is_missing_fails(self):
+        self.assertIn("Api/Client.js is listed in guid-files but does not exist",
+                      self.check(guid_files="Plugin.cs Api/Client.js").stderr)
+
+    def test_without_guid_files_the_catalogue_names_the_guid_and_says_what_went_unchecked(self):
+        result = self.check(guid_files="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(GUID, result.stdout)
+        self.assertIn("warning: No guid-files are declared", result.stderr)
+        self.assertIn("::warning::No guid-files are declared", self.check(guid_files="", **ANNOTATE).stdout)
+
+    def test_a_catalogue_without_a_real_guid_fails(self):
+        for guid in ("", "not-a-guid", "00000000-0000-0000-0000-000000000000"):
+            self.manifest(entries=[self.entry(guid=guid)])
+            result = self.check(guid_files="", **ANNOTATE)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(f"::error::No valid plugin GUID found (got '{guid}')", result.stdout)
+
+    def test_a_catalogue_that_is_not_a_list_fails(self):
+        self.write("manifest.json", "{}")
+        self.assertIn("is not a JSON array", self.check().stderr)
+
+    def test_a_catalogue_that_repeats_a_guid_fails(self):
+        self.manifest(entries=[self.entry(), self.entry(guid=OTHER_GUID), self.entry(guid=OTHER_GUID.upper())])
+        self.assertIn("lists the same GUID more than once", self.check().stderr)
+
+    def test_the_repository_is_read_from_the_origin(self):
+        unnamed = {"repository": "", "GITHUB_REPOSITORY": ""}
+        git("init", "-q", cwd=self.root)
+        self.assertIn("Cannot tell which repository", self.check(**unnamed).stderr)
+        git("remote", "add", "origin", f"git@github.com:{REPOSITORY}.git", cwd=self.root)
+        result = self.check(**unnamed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        git("remote", "set-url", "origin", "https://github.com/someone/else.git", cwd=self.root)
+        self.assertIn("does not point at someone/else", self.check(**unnamed).stderr)
+        git("remote", "set-url", "origin", "https://git.example.org/a/b.git", cwd=self.root)
+        self.assertEqual(self.check(**unnamed).returncode, 2)
+
+    def check_remote(self, *published):
+        """Checks against other catalogues, the last of which publishes these entries."""
+        self.write("published.json", json.dumps(published))
+        path = self.stub("curl", f"""\
+            for url; do :; done
+            case "$url" in
+              *9p4*) cat "{self.root}/published.json" ;;
+              *K3ntas*) exit 22 ;;
+              *) echo "[]" ;;
+            esac
+            """)
+        return self.check("--remote", PATH=path)
+
+    def test_a_guid_another_catalogue_publishes_fails(self):
+        theirs = self.entry(imageUrl="https://raw.githubusercontent.com/someone/else/main/icon.png")
+        result = self.check_remote(theirs)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("already published by another plugin in https://raw.githubusercontent.com/9p4/", result.stderr)
+
+    def test_this_plugins_own_entry_in_another_catalogue_is_not_a_collision(self):
+        result = self.check_remote(self.entry(), self.entry(guid=OTHER_GUID, imageUrl=None))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_catalogue_that_cannot_be_reached_is_reported_not_fatal(self):
+        result = self.check_remote()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Could not fetch https://raw.githubusercontent.com/K3ntas/", result.stderr)
 
 
 class ReleaseVersion(Repository):
@@ -374,14 +530,16 @@ class Archive(Repository):
         self.manifest()
         (self.root / "artifacts").mkdir()
 
-    def archive(self, version="1.0.0.1", name="Example", folder=None, guid=GUID, path=None, meta=True):
+    def archive(self, version="1.0.0.1", name="Example", folder=None, guid=GUID, path=None, meta=True,
+                abi="12.0.0.0", files=("Jellyfin.Plugin.Example.dll",)):
         folder = folder or f"Example_{version}"
         path = path or self.root / "artifacts" / f"{folder}.zip"
         with zipfile.ZipFile(path, "w") as archive:
-            archive.writestr(f"{folder}/Jellyfin.Plugin.Example.dll", b"MZ")
+            for file in files:
+                archive.writestr(f"{folder}/{file}", b"MZ")
             if meta:
                 archive.writestr(f"{folder}/meta.json", json.dumps(
-                    {"guid": guid, "name": name, "version": version, "targetAbi": "12.0.0.0"}))
+                    {"guid": guid, "name": name, "version": version, "targetAbi": abi}))
         return path
 
     def check(self, version="1.0.0.1", **env):
@@ -415,12 +573,34 @@ class Archive(Repository):
         self.archive(meta=False)
         self.assertIn("no valid", self.check().stderr)
 
+    def test_a_version_is_required(self):
+        result = run("check-archive.sh", cwd=self.root)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage:", result.stderr)
+
+    def test_one_top_level_folder_only(self):
+        path = self.archive()
+        with zipfile.ZipFile(path, "a") as archive:
+            archive.writestr("elsewhere/readme.txt", "")
+        self.assertIn("must hold a single top-level folder", self.check().stderr)
+
+    def test_an_assembly_is_required(self):
+        self.archive(files=["readme.txt"])
+        self.assertIn("has no assembly in Example_1.0.0.1/", self.check().stderr)
+
+    def test_target_abi_must_have_four_parts(self):
+        self.archive(abi="12.0")
+        self.assertIn("targetAbi '12.0' is not a four-part version", self.check().stderr)
+
+    def test_problems_are_annotated(self):
+        self.assertIn("::error::build.sh must leave exactly one archive", self.check(**ANNOTATE).stdout)
+
 
 class UpdateManifests(Archive):
-    def update(self, archive, version="1.0.0.2", tag="1.0.0.2", manifests="manifest.json"):
+    def update(self, archive, version="1.0.0.2", tag="1.0.0.2", manifests="manifest.json", **env):
         self.write("CHANGELOG.md", "## What's Changed\n\n- a change\n")
         return run("update-manifests.sh", archive, version, tag, "CHANGELOG.md", cwd=self.root,
-                   env={"MANIFESTS": manifests, "GITHUB_REPOSITORY": REPOSITORY})
+                   env={"MANIFESTS": manifests, "GITHUB_REPOSITORY": REPOSITORY, **env})
 
     def read(self, path="manifest.json"):
         return json.loads((self.root / path).read_text())
@@ -466,11 +646,25 @@ class UpdateManifests(Archive):
         self.update(archive)
         self.assertEqual(self.read()[0]["imageUrl"], f"https://raw.githubusercontent.com/{REPOSITORY}/main/icon.png")
 
+    def test_all_four_arguments_are_required(self):
+        result = run("update-manifests.sh", "Example.zip", cwd=self.root)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage:", result.stderr)
+
+    def test_a_catalogue_that_comes_out_wrong_is_not_replaced(self):
+        self.manifest(entries=[self.entry(), self.entry(name="Same GUID again")])
+        before = self.read()
+        result = self.update(self.archive(version="1.0.0.2"), **ANNOTATE)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("::error::manifest.json did not come out leading with 1.0.0.2", result.stdout)
+        self.assertEqual(self.read(), before)
+        self.assertFalse((self.root / "manifest.json.tmp").exists())
+
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
 class CheckPageScripts(Repository):
-    def check(self, *files):
-        return run("check-page-scripts.sh", *files, cwd=self.root)
+    def check(self, *files, **env):
+        return run("check-page-scripts.sh", *files, cwd=self.root, env=env)
 
     def test_scripts_and_modules_parse(self):
         self.write("a.js", "function a() { return 1; }\n")
@@ -506,6 +700,36 @@ class CheckPageScripts(Repository):
     def test_page_with_nothing_to_check_fails(self):
         self.write("page.html", '<script src="page.js"></script>\n')
         self.assertIn("no inline script", self.check("page.html").stderr)
+
+    def test_a_module_script_is_only_checked_as_a_module(self):
+        self.write("page.html", """\
+            <script type="module">
+              import { b } from "./b.js";
+              await b();
+            </script>
+            """)
+        result = self.check("page.html")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ok  page.html (script at line 1) (module)", result.stdout)
+
+        self.write("page.html", '<script type="module">\nvar = ;\n</script>\n')
+        result = self.check("page.html")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("As a module:", result.stderr)
+        self.assertNotIn("As a script:", result.stderr)
+
+    def test_files_to_check_are_required(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage:", result.stderr)
+
+    def test_a_file_that_cannot_be_checked_fails(self):
+        self.write("page.css", "p { color: red }\n")
+        result = self.check("page.css", "gone.js")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("page.css: is neither JavaScript nor HTML", result.stderr)
+        self.assertIn("gone.js: is listed in page-scripts but does not exist", result.stderr)
+        self.assertIn("::error file=gone.js::is listed in page-scripts", self.check("gone.js", **ANNOTATE).stdout)
 
 
 if __name__ == "__main__":

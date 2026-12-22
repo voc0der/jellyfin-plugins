@@ -122,10 +122,5 @@ if [ -n "$duplicate_guids" ]; then
   exit 1
 fi
 
-if ! jq -e 'type == "array"' "$candidate" >/dev/null; then
-  echo "generated catalogue is not a JSON array" >&2
-  exit 1
-fi
-
 mv "$candidate" "$output_file"
 echo "Generated $output_file from ${#source_files[@]} source manifests"

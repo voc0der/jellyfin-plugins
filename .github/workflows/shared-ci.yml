@@ -41,11 +41,29 @@ jobs:
     - name: Lint the shell scripts
       run: shellcheck plugin-ci/*.sh scripts/*.sh
 
-    - name: Test the scripts
-      run: python3 -B -m unittest discover -s plugin-ci/tests -v
+    # The runner's own packages stay visible, since check-workflows.py uses its PyYAML.
+    - name: Install the coverage tools
+      run: |
+        python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements.txt
+        echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
-    - name: Test the catalogue audit
-      run: python3 -B -m unittest discover -s scripts/tests -v
+    - name: Test the plugin CI scripts
+      run: |
+        scripts/shell-coverage.py coverage/shell plugin-ci/*.sh scripts/*.sh -- \
+          coverage run -m unittest discover -s plugin-ci/tests -v
+
+    - name: Test the catalogue scripts
+      run: |
+        scripts/shell-coverage.py coverage/shell plugin-ci/*.sh scripts/*.sh -- \
+          coverage run -m unittest discover -s scripts/tests -v
+
+    - name: Coverage
+      run: |
+        coverage combine --quiet
+        coverage xml --quiet
+        coverage report --show-missing
+        python3 plugin-ci/coverage.py coverage --minimum 99.5 --title Coverage
 
     - name: Check the workflows keep their promises
       run: python3 plugin-ci/check-workflows.py
