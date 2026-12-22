@@ -1,0 +1,13 @@
+# Line coverage of the Python scripts. The tests run them as programs of their own, so
+# coverage has to follow into those processes. How to run it is in CONTRIBUTING.md.
+[run]
+data_file = coverage/python/.coverage
+parallel = true
+patch = subprocess
+source =
+    plugin-ci
+    scripts
+omit = */tests/*
+
+[xml]
+output = coverage/python/coverage.cobertura.xml

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Summarise coverlet's Cobertura reports, and optionally hold each to a line coverage floor.
+"""Summarise Cobertura coverage reports, and optionally hold each to a line coverage floor.
 
-Usage: coverage.py RESULTS_DIR [--minimum PERCENT]
+Usage: coverage.py RESULTS_DIR [--minimum PERCENT] [--title TITLE]
 
 RESULTS_DIR holds one subdirectory per test project, each with the coverage.cobertura.xml
-that `dotnet test --collect:"XPlat Code Coverage"` wrote. The summary goes to stdout and,
+that `dotnet test --collect:"XPlat Code Coverage"` wrote, or coverage.py. The summary goes to stdout and,
 under GitHub Actions, to the job summary.
 
 With --minimum, every report must cover at least that share of its lines. The comparison
@@ -53,10 +53,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("results", type=Path)
     parser.add_argument("--minimum", type=percent)
+    parser.add_argument("--title", default=".NET coverage")
     args = parser.parse_args(argv)
 
     reports = sorted(args.results.rglob("coverage.cobertura.xml"))
-    lines = ["## .NET coverage", ""]
+    lines = [f"## {args.title}", ""]
     failures = []
 
     if not reports:

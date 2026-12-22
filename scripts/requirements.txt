@@ -1,0 +1,4 @@
+# What measuring this repository's own coverage needs. Renovate keeps these current.
+coverage==7.18.0
+tree-sitter==0.27.0
+tree-sitter-bash==0.25.1
