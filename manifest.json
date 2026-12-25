@@ -731,6 +731,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-sso/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.6",
+        "changelog": "## What's Changed\n\n- fix(auto-sign-in): show nothing of Jellyfin on the way to the provider (76d5eae)\n- refactor(layout): move the plugin project to the repository root (ed7f13f)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#21) (f4fcebc)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#20) (ab7e9eb)\n- chore(deps): update renovatebot/github-action action to v48 (8653582)\n- chore(deps): update all non-major dependencies (f219aa8)\n- chore(deps): update actions/setup-node digest to 8fccf15 (38ce033)\n- docs(readme): shorten badge labels so the badges fit on one line (1bed890)\n- docs(readme): restyle badges as flat-square with logos (fdddf59)\n- chore(deps): update github/codeql-action action to v4.39.5 (#15) (0eeaa7d)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#14) (1a6409d)\n- chore(deps): update github/codeql-action action to v4.39.4 (#13) (050b039)\n- Update manifest.json for version 1.0.0.5 [skip ci] (693926e)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-sso/compare/1.0.0.5...1.0.0.6\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-sso/releases/download/1.0.0.6/SSO_Authentication_1.0.0.6.zip",
+        "checksum": "e670602d33c4646fcbcec6c9fed4c906",
+        "timestamp": "2026-12-25T01:52:26Z"
+      },
+      {
         "version": "1.0.0.5",
         "changelog": "## What's Changed\n\n- fix(auth): restore SSO sign-in on Android login pages (acc412e)\n- Update manifest.json for version 1.0.0.4 [skip ci] (462c66c)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-sso/compare/1.0.0.4...1.0.0.5\n",
         "targetAbi": "12.0.0.0",
