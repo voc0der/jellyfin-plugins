@@ -11,7 +11,7 @@ workflows Renovate waits on, and a few inputs. The work happens here.
 | Workflow | Called from the plugin's | Does |
 | --- | --- | --- |
 | [`plugin-release.yml`](../.github/workflows/plugin-release.yml) | `release.yml` | Builds, tests and packages every pull request and push; releases a merge labelled `release` |
-| [`plugin-lint.yml`](../.github/workflows/plugin-lint.yml) | `lint.yml` | Workflow and GUID checks, formatting, tests with coverage, page scripts |
+| [`plugin-lint.yml`](../.github/workflows/plugin-lint.yml) | `lint.yml` | Workflow, GUID and route checks, formatting, tests with coverage, page scripts |
 | [`plugin-codeql.yml`](../.github/workflows/plugin-codeql.yml) | `codeql.yml` | CodeQL over the C#, the page scripts and the workflows |
 | [`plugin-renovate.yml`](../.github/workflows/plugin-renovate.yml) | `renovate.yml` | Runs Renovate as the Renovate GitHub App |
 
@@ -34,6 +34,9 @@ project, next to the Jellyfin packages the plugin compiles against: `<JellyfinTa
 project file or `Directory.Build.props`. Moving those packages is when to decide whether it moves.
 
 **A catalogue file**, `manifest.json` by default, with exactly one entry for the plugin's GUID.
+
+**`.github/routes.txt`**, if the plugin adds routes to Jellyfin: each one, and who may call it.
+[`check-routes.py`](check-routes.py) writes it.
 
 **Its triggers**, in four short workflows. The `name:` of each matters: Renovate's list refers to
 workflows by name, and `Build and Release` is how the release concurrency is found.
@@ -137,6 +140,11 @@ The workflow check fails when:
 - `Build and Release` would let a labelled merge go without its release: it needs a concurrency group, `cancel-in-progress: false` and `queue: max`;
 - a workflow does not state its token's permissions.
 
+The route check reads the plugin's controllers and works out who Jellyfin lets call each route:
+anyone, any signed-in user, or administrators only. It fails when that differs from
+`.github/routes.txt`, so a removed `[Authorize]` attribute or a new open route shows up in the pull
+request as a changed line. It says nothing about checks a route makes in its own code.
+
 ### `codeql.yml`
 
 ```yaml
@@ -186,6 +194,7 @@ From a plugin's root, with this repository checked out beside it:
 ```bash
 GUID_FILES="Plugin.cs Configuration/configPage.html" ../jellyfin-plugins/plugin-ci/check-guid.sh --remote
 python3 ../jellyfin-plugins/plugin-ci/check-workflows.py
+python3 ../jellyfin-plugins/plugin-ci/check-routes.py          # --write after an intended change
 VERSION=1.0.0.1 ./build.sh && ../jellyfin-plugins/plugin-ci/check-archive.sh 1.0.0.1
 ```
 

@@ -246,6 +246,232 @@ class CheckWorkflows(Repository):
         self.assertIn("::error file=.github/workflows/release.yml::has no concurrency group", result.stdout)
 
 
+class CheckRoutes(Repository):
+    """The rules match ASP.NET Core's, which was asked for every plugin's routes to compare."""
+
+    def check(self, *args, check=None, **env):
+        return run("check-routes.py", *args, cwd=self.root, env=env, check=check)
+
+    def routes(self, source, path="Api/ThingController.cs"):
+        """What --write lists for a source file, as (who, method, path)."""
+        self.write(path, source)
+        self.check("--write", check=True)
+        listed = self.root / ".github/routes.txt"
+        if not listed.exists():
+            return []
+        return [tuple(line.split(None, 2)) for line in listed.read_text().splitlines() if line and line[0] != "#"]
+
+    def unreadable(self, source):
+        self.write("Api/ThingController.cs", source)
+        result = self.check(check=False)
+        return result.stderr
+
+    CONTROLLER = """\
+        using Microsoft.AspNetCore.Mvc;
+
+        namespace Example.Api;
+
+        [ApiController]
+        [Authorize(Policy = Policies.RequiresElevation)]
+        [Route("Plugins/Example")]
+        public class ThingController : ControllerBase
+        {
+            [HttpGet("Status")]
+            public ActionResult Status() => Ok();
+
+            [HttpGet("Script")]
+            [AllowAnonymous]
+            public ActionResult Script() => Ok();
+        }
+        """
+
+    def test_the_list_passes_until_the_code_differs(self):
+        self.write("Api/ThingController.cs", self.CONTROLLER)
+        self.assertIn("2 routes written", self.check("--write", check=True).stdout)
+        self.assertIn("2 routes let in who", self.check(check=True).stdout)
+
+        self.write("Api/ThingController.cs", self.CONTROLLER.replace("(Policy = Policies.RequiresElevation)", ""))
+        result = self.check(check=False)
+        self.assertIn("error: GET /Plugins/Example/Status lets in: user. The list says: admin.", result.stderr)
+        self.assertIn("--write", result.stderr)
+        self.assertNotIn("Script", result.stderr)
+
+        self.write("Api/ThingController.cs", self.CONTROLLER.replace('"Status"', '"State"'))
+        result = self.check(check=False, **ANNOTATE)
+        self.assertIn("::error file=.github/routes.txt::GET /Plugins/Example/State is not listed. The code lets in: admin.", result.stdout)
+        self.assertIn("GET /Plugins/Example/Status is listed, but no action answers it.", result.stdout)
+
+    def test_routes_without_a_list_fail(self):
+        self.write("Api/ThingController.cs", self.CONTROLLER)
+        self.assertIn("is not listed", self.check(check=False).stderr)
+
+    def test_a_plugin_without_routes_needs_no_list(self):
+        self.write("Plugin.cs", "namespace Example;\npublic class Plugin { public void Run() { } }\n")
+        self.assertIn("adds no routes", self.check(check=True).stdout)
+        self.assertEqual([], self.routes("public class Other { }", "Other.cs"))
+
+    def test_a_damaged_list_fails(self):
+        self.write("Api/ThingController.cs", self.CONTROLLER)
+        self.write(".github/routes.txt", "# comment\n\nadmin GET\n")
+        self.assertIn(".github/routes.txt:3 is not a line of who, method and path", self.check(check=False).stderr)
+
+    def test_wrong_arguments_are_refused(self):
+        self.assertEqual(2, self.check("--wrong").returncode)
+
+    def test_who_is_let_in(self):
+        self.assertEqual(
+            [
+                ("anyone", "GET", "/T/Anonymous"),
+                ("admin", "GET", "/T/ByName"),
+                ("admin", "GET", "/T/ByPosition"),
+                ("admin", "GET", "/T/Elevated"),
+                ("Download+role:Editor,Owner", "GET", "/T/Named"),
+                ("anyone", "GET", "/T/Nothing"),
+                ("anyone", "GET", "/T/Opened"),
+                ("user", "GET", "/T/SignedIn"),
+            ],
+            self.routes("""\
+                [Route("T")]
+                public class ThingController : ControllerBase
+                {
+                    [HttpGet("Nothing")] public void A() { }
+                    [HttpGet("SignedIn"), Authorize] public void B() { }
+                    [HttpGet("Elevated"), Microsoft.AspNetCore.Authorization.AuthorizeAttribute(Policy = MediaBrowser.Common.Api.Policies.RequiresElevation)] public void C() { }
+                    [HttpGet("ByPosition"), Authorize("RequiresElevation")] public void D() { }
+                    [HttpGet("ByName"), Authorize(policy: "RequiresElevation")] public void E() { }
+                    [HttpGet("Named"), Authorize(Policy = "Download", Roles = "Editor, Owner", AuthenticationSchemes = "X")] public void F() { }
+                    [HttpGet("Anonymous"), AllowAnonymous] public void G() { }
+                    [HttpGet("Opened"), Authorize, AllowAnonymous] public void H() { }
+                }
+                """),
+        )
+
+    def test_how_an_action_gets_its_addresses(self):
+        self.assertEqual(
+            [
+                ("anyone", "DELETE", "/Absolute"),
+                ("anyone", "GET", "/Rooted/{id}"),
+                ("anyone", "ANY", "/api/Thing"),
+                ("anyone", "ANY", "/api/Thing/Anything"),
+                ("anyone", "GET", "/api/Thing/Both"),
+                ("anyone", "HEAD", "/api/Thing/Both"),
+                ("anyone", "GET", "/api/Thing/Listed"),
+                ("anyone", "POST", "/api/Thing/Listed"),
+                ("anyone", "PUT", "/api/Thing/Named"),
+                ("anyone", "PATCH", "/api/Thing/Together"),
+                ("anyone", "OPTIONS", "/api/Thing/Token"),
+            ],
+            self.routes("""\
+                [Route("api/[controller]/")]
+                public class ThingController : ControllerBase
+                {
+                    public ThingController(int x) { }
+                    public int Property { get; set; } = Make(1);
+                    public Func<int> Field = Make(2);
+                    public static void Helper() { }
+                    private void Hidden() { }
+                    [NonAction] public void NotServed() { }
+                    public void Bare() { }
+                    [Route("Anything")] public void A() { }
+                    [HttpGet("Both"), HttpHead("Both")] public void B() { }
+                    [AcceptVerbs("get", "POST", Route = "Listed")] public void C() { }
+                    [HttpPut(template: "Named", Name = "x")] public void D() { }
+                    [HttpPatch, Route("Together")] public void E() { }
+                    [HttpOptions("[action]")] public void Token() { }
+                    [HttpDelete("/Absolute")] public void F() { }
+                    [HttpGet("~/Rooted/{id}")] public (int A, string B) G([FromRoute] int id) => (id, "}");
+                }
+                """),
+        )
+
+    def test_a_class_with_several_routes_serves_every_action_at_each(self):
+        self.assertEqual(
+            [("user", "GET", "/A/X"), ("user", "GET", "/B/X")],
+            self.routes("""\
+                [Authorize, Route("A"), Route(template: "B")]
+                public class ThingController : ControllerBase { [HttpGet("X")] public Task<ActionResult<Dictionary<string, int>>> X() { return null; } }
+                """),
+        )
+
+    def test_an_action_without_an_address_is_not_served(self):
+        self.assertEqual(
+            [],
+            self.routes("public sealed class LimitController(IFactory factory) : IDisposable { public void Apply() { } public void Dispose() { } }"),
+        )
+
+    def test_base_classes_and_partial_classes_count(self):
+        self.write("Api/Base.cs", """\
+            [Authorize(Policy = Policies.RequiresElevation)]
+            [Route("Base")]
+            public abstract class Guarded<T> : ControllerBase where T : class
+            {
+                [HttpGet("Inherited")] public void Inherited() { }
+            }
+            """)
+        self.write("Api/Part.cs", """\
+            namespace Example
+            {
+                public partial class Things { [HttpGet("Part")] public void Part() { } }
+            }
+            """)
+        self.assertEqual(
+            [("admin", "GET", "/Base/Inherited"), ("admin", "GET", "/Base/Own"), ("admin", "GET", "/Base/Part")],
+            self.routes("""\
+                [ApiController]
+                public partial class Things : Guarded<string>, IThing<int, int> { [HttpGet("Own")] public void Own() { } }
+                public record struct Point(int X);
+                public record class Named(string Name);
+                """),
+        )
+
+    def test_two_actions_at_one_address_are_both_listed(self):
+        self.assertEqual(
+            [("admin,anyone", "GET", "/A")],
+            self.routes("""\
+                public class ThingController : ControllerBase
+                {
+                    [HttpGet("A"), Authorize(Policies.RequiresElevation)] public void One() { }
+                    [HttpGet("A")] public void Two(int x) { }
+                }
+                """),
+        )
+
+    def test_what_looks_like_code_but_is_not_is_ignored(self):
+        self.assertEqual(
+            [("user", "GET", "/T/Real")],
+            self.routes('''\
+                #region [HttpGet("Region")]
+                [assembly: AllowAnonymous]
+                // [AllowAnonymous] public class {
+                /* [HttpGet("Comment")] { */
+                [Route("T")]
+                public class ThingController : ControllerBase
+                {
+                    private const string A = "{ [HttpGet(\\"x\\")]", B = @"a ""quoted"" {", C = $"{1}", D = """{ "raw" { """;
+                    private const char E = '{', F = '\\'';
+                    [HttpGet("Real"), Authorize] [return: AllowAnonymous] public void Real() { var x = new { }; }
+                }
+                '''),
+        )
+        self.write("tests/Fake/FakeController.cs", self.CONTROLLER)
+        self.write("Example.Tests/FakeController.cs", self.CONTROLLER)
+        self.write(".cache/FakeController.cs", self.CONTROLLER)
+        self.assertIn("1 routes let in", self.check(check=True).stdout)
+
+    def test_what_cannot_be_read_is_an_error(self):
+        controller = "public class ThingController : ControllerBase {{ {} public void A() {{ }} }}"
+        for attribute, problem in {
+            "[HttpGet(Routes.Status)]": "ThingController.A: its route, Routes.Status, is not a plain string",
+            '[HttpGet("a" + "b")]': "is not a plain string",
+            "[Route]": "is not a plain string",
+            '[HttpGet("a"), Authorize(Policy = "a" + "b")]': "ThingController.A: cannot read a+b",
+        }.items():
+            with self.subTest(attribute):
+                self.assertIn(problem, self.unreadable(controller.format(attribute)))
+        self.assertIn("Api/ThingController.cs: a bracket is never closed", self.unreadable("public class ThingController {"))
+        self.assertIn("adds a route with MapGet", self.unreadable('public class Startup { void A() { app.MapGet("/x", () => 1); } }'))
+
+
 class Coverage(Repository):
     def report(self, project, covered, total, branches=(1, 2)):
         self.write(f"coverage/{project}/abc/coverage.cobertura.xml", f"""\
