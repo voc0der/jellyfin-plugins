@@ -352,14 +352,14 @@
     {
       "id": "sso",
       "repo": "../jellyfin-plugin-sso",
-      "page": "Jellyfin.Plugin.SsoAuthentication/Config/configPage.html",
+      "page": "Config/configPage.html",
       "$comment-controller": "The page has no inline script: Jellyfin loads it through data-controller, so the harness imports this module and calls it with the page. Load provider then fills the form with the provider below, which is what an admin sees after choosing it.",
-      "controller": "Jellyfin.Plugin.SsoAuthentication/Config/config.js",
+      "controller": "Config/config.js",
       "click": [
         "#LoadProvider"
       ],
       "assets": {
-        "/web/configurationpage?name=sso-authentication.css": "Jellyfin.Plugin.SsoAuthentication/Config/style.css"
+        "/web/configurationpage?name=sso-authentication.css": "Config/style.css"
       },
       "shots": [
         {

@@ -70,7 +70,7 @@ Add an entry to `plugins.json`:
   into a form.
 - `assets` maps a path and query the page fetches from its own plugin, which
   is not installed, to a file in the plugin's repository, for example
-  `"/web/configurationpage?name=sso-authentication.css": "Jellyfin.Plugin.SsoAuthentication/Config/style.css"`.
+  `"/web/configurationpage?name=sso-authentication.css": "Config/style.css"`.
 - `api.ajax` maps `METHOD /path` to a JSON response, for example
   `"GET /Plugins/ImdbRatings/RunHistory": [{ "Status": "Completed", ... }]`.
   Unmatched requests resolve to `{}` and never contact the server. The IMDb
