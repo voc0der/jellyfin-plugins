@@ -63,7 +63,7 @@ jobs:
         coverage combine --quiet
         coverage xml --quiet
         coverage report --show-missing
-        python3 plugin-ci/coverage.py coverage --minimum 99.5 --title Coverage
+        python3 plugin-ci/coverage.py coverage --minimum 100 --title Coverage
 
     - name: Check the workflows keep their promises
       run: python3 plugin-ci/check-workflows.py

@@ -147,7 +147,7 @@ plugin's pull request first, calling the branch instead of `main`.
 
 ### Test coverage
 
-Shared CI fails when the tests cover less than 99.5% of the lines of the Python scripts, or of
+Shared CI fails when the tests cover less than 100% of the lines of the Python scripts, or of
 the shell scripts, in `plugin-ci/` and `scripts/`. That is the floor the plugins hold their C#
 to, and the same script enforces it. To measure it yourself, from the root:
 
@@ -162,7 +162,7 @@ for suite in plugin-ci/tests scripts/tests; do
     coverage run -m unittest discover -s "$suite"
 done
 coverage combine && coverage xml && coverage report --show-missing
-python3 plugin-ci/coverage.py coverage --minimum 99.5 --title Coverage
+python3 plugin-ci/coverage.py coverage --minimum 100 --title Coverage
 ```
 
 `scripts/shell-coverage.py` measures the shell scripts. It lists each script's lines that did
