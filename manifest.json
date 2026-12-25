@@ -1095,6 +1095,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-ytdl-material/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.9",
+        "changelog": "## What's Changed\n\n- fix(security): keep hidden characters out of the log, and fuzz in CI (#23) (6cd4562)\n- fix(playback): refuse a playback token that ends in a newline, and hold coverage at 100% (#22) (d6c585c)\n- test(coverage): cover broken streams, full link pools and moving libraries, and hold 99.5% (#21) (e7ad509)\n- chore(release): update the plugin catalogue for 1.0.0.8 (427bd2a)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.8...1.0.0.9\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-ytdl-material/releases/download/1.0.0.9/ytdl-material_1.0.0.9.zip",
+        "checksum": "21f40de01347a7b438aa6ce2b8f05494",
+        "timestamp": "2026-12-25T13:48:53Z"
+      },
+      {
         "version": "1.0.0.8",
         "changelog": "## What's Changed\n\n- fix(sync): leave who sees what as it was when the catalog has no files (1044fe5)\n- fix(sync): leave playlists as they were when the catalog has no files (afaa587)\n- chore(release): update the plugin catalogue for 1.0.0.7 (d3e0081)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.7...1.0.0.8\n",
         "targetAbi": "12.0.0.0",
