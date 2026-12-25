@@ -4,9 +4,9 @@ name: Plugin lint
 # plugin-ci/README.md for what a plugin provides and how to call this.
 #
 # The checks every plugin needs: the workflows keep their promises to each other, the
-# plugin GUID is one GUID everywhere and nobody else's, the C# builds, is formatted and
-# passes its tests, and the page scripts parse. What only one plugin needs goes in
-# extra-checks, or a job of its own beside this one.
+# plugin GUID is one GUID everywhere and nobody else's, its routes let in who it says they do,
+# the C# builds, is formatted and passes its tests, and the page scripts parse. What only one
+# plugin needs goes in extra-checks, or a job of its own beside this one.
 
 on:
   workflow_call:
@@ -114,6 +114,10 @@ jobs:
         GUID_FILES: ${{ inputs.guid-files }}
         MANIFESTS: ${{ inputs.manifests }}
       run: .plugin-ci/plugin-ci/check-guid.sh --remote
+
+    # Unit tests call a controller directly, so none of them fails when a route opens up.
+    - name: Check who can call each route
+      run: python3 .plugin-ci/plugin-ci/check-routes.py
 
     - name: Restore dependencies
       run: dotnet restore
