@@ -313,6 +313,14 @@
     "owner": "voc0der",
     "versions": [
       {
+        "version": "1.0.0.35",
+        "changelog": "## What's Changed\n\n- fix(manifest): declare Jellyfin 12.4 as the oldest supported server (#101) (e530b47)\n- test(coverage): cover the root as a prefix, and hold 100% (#100) (a9738b9)\n- chore(release): update the plugin catalogue for 1.0.0.34 (89a28b7)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-restore-userdata-after-move/compare/1.0.0.34...1.0.0.35\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-restore-userdata-after-move/releases/download/1.0.0.35/RestoreUserDataAfterMove_1.0.0.35_jellyfin-12.0.0.zip",
+        "checksum": "c519d893d4f98c89548c71a90cb0f4a0",
+        "timestamp": "2026-12-25T13:12:55Z"
+      },
+      {
         "version": "1.0.0.34",
         "changelog": "## What's Changed\n\n- chore(deps): update dependency microsoft.entityframeworkcore.sqlite to v10.0.16 (4236d75)\n- test(coverage): cover the wire names, unsettled pairs and unsealed plans, and hold 99.5% (#98) (d519ade)\n- chore(release): update the plugin catalogue for 1.0.0.33 (c4e7aab)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-restore-userdata-after-move/compare/1.0.0.33...1.0.0.34\n",
         "targetAbi": "12.0.0.0",
@@ -560,6 +568,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-proxy/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.18",
+        "changelog": "## What's Changed\n\n- fix(manifest): declare Jellyfin 12.4 as the oldest supported server (#79) (8ea1f5e)\n- fix(allowlist): refuse a path segment that ends in a newline, and hold coverage at 100% (#78) (4ff9ba6)\n- test(coverage): cover the key the environment supplies, and hold 99.5% (#77) (9e8d356)\n- chore(release): update the plugin catalogue for 1.0.0.17 (ddcb6b5)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-proxy/compare/1.0.0.17...1.0.0.18\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-proxy/releases/download/1.0.0.18/Seerr_Proxy_1.0.0.18.zip",
+        "checksum": "dd612493eb629285010b98218fd80532",
+        "timestamp": "2026-12-25T13:12:57Z"
+      },
+      {
         "version": "1.0.0.17",
         "changelog": "## What's Changed\n\n- fix(seerr): report a reply that breaks off or stalls part way as a connection error (5cdaa7c)\n- test(coverage): cover the proxy's failure answers and empty Seerr replies, and hold 98.5% (2835770)\n- ci(lint): fail below 95% line coverage (#75) (5bc2303)\n- chore(deps): update all non-major dependencies (#74) (fe253b7)\n- fix(security): write sanitized runes without a string per character (#73) (353bc87)\n- feat(security): fuzz the proxy end to end, and fix what it found (#72) (adefc6f)\n- fix(catalogue): drop the 1.0.0.0 entry that was never released (#71) (f071309)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#70) (b350971)\n- chore(deps): update renovatebot/github-action action to v48 (#69) (1ea0096)\n- chore(deps): update dotnet monorepo to v11 (#68) (bd26fe0)\n- chore(deps): update all non-major dependencies (#67) (2e17538)\n- docs(readme): shorten badge labels so the badges fit on one line (5d57ef3)\n- docs(readme): restyle badges as flat-square with logos (07ac9ba)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-proxy/compare/1.0.0.16...1.0.0.17\n",
         "targetAbi": "12.0.0.0",
@@ -697,6 +713,14 @@
     "category": "General",
     "owner": "voc0der",
     "versions": [
+      {
+        "version": "1.0.0.6",
+        "changelog": "## What's Changed\n\n- fix(manifest): declare Jellyfin 12.4 as the oldest supported server (#55) (98648e6)\n- ci(lint): hold 100% line coverage (#54) (1abf447)\n- refactor(layout): move the plugin project to the repository root (#53) (c590f8b)\n- ci(lint): hold 99.5% line coverage (#52) (a1d1e33)\n- chore(release): update the plugin catalogue for 1.0.0.5 (41138f4)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-session-provisioning/compare/1.0.0.5...1.0.0.6\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-session-provisioning/releases/download/1.0.0.6/SessionProvisioning_1.0.0.6_jellyfin-12.4.0.zip",
+        "checksum": "c59a6b24a5e9ac6ec02452ee479f54aa",
+        "timestamp": "2026-12-25T13:12:39Z"
+      },
       {
         "version": "1.0.0.5",
         "changelog": "## What's Changed\n\n- ci(lint): fail below 98.5% line coverage (#51) (1bed1b9)\n- test(coverage): cover the plugin identity and the mint audit line, and hold 95% (#50) (727f717)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#49) (233328a)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#48) (95ff574)\n- chore(deps): update all non-major dependencies (#45) (dc263c4)\n- chore(deps): update dependency dotnet-sdk to v11 (#46) (f880d91)\n- chore(deps): update renovatebot/github-action action to v48 (#47) (943b0f5)\n- docs(readme): shorten badge labels so the badges fit on one line (2526be1)\n- docs(readme): restyle badges as flat-square with logos (ab4ca99)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#43) (d028239)\n- chore(deps): update all non-major dependencies (#42) (7b4c1f0)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.12.0 (#41) (9c9d1ff)\n- chore(deps): update dependency stylecop.analyzers to 1.3.180 (#40) (4180d61)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.11.1 (#39) (4184511)\n- chore(deps): update all non-major dependencies (#38) (007bee4)\n- chore(deps): update renovatebot/github-action action to v46.3.12 (#37) (111a256)\n- docs(readme): show Jellyfin 12.4 in the version badge (#36) (57a3cbd)\n- chore(release): update the plugin catalogue for version 1.0.0.4 (b0dc4a8)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-session-provisioning/compare/1.0.0.4...1.0.0.5\n",
