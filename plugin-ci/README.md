@@ -195,5 +195,5 @@ And here, the scripts' own tests:
 python3 -m unittest discover -s plugin-ci/tests
 ```
 
-Shared CI also holds them to 99.5% line coverage;
+Shared CI also holds them to 100% line coverage;
 [CONTRIBUTING.md](../CONTRIBUTING.md#test-coverage) says how to measure it.
