@@ -286,6 +286,25 @@
     ]
   },
   {
+    "category": "Authentication",
+    "guid": "39ab642a-44c3-43b0-8352-a90a9394c4ae",
+    "name": "Lockdown",
+    "description": "Puts authentication on the endpoints Jellyfin serves without it, one group at a time. Built-in playback keeps working in Jellyfin Web, Jellyfin for Android, Android TV and Wholphin, with no reverse proxy, server patch or client change.",
+    "owner": "voc0der",
+    "overview": "Authentication for the endpoints Jellyfin leaves open",
+    "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-lockdown/main/icon.png",
+    "versions": [
+      {
+        "version": "1.0.0.1",
+        "changelog": "## What's Changed\n\n- feat: add the Lockdown plugin (#1) (608a7a4)\n- chore: initialize repository (d9adb7d)\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-lockdown/releases/download/1.0.0.1/lockdown_1.0.0.1.zip",
+        "checksum": "5e620a8a9b56887ce6105274e340f348",
+        "timestamp": "2026-12-25T01:51:25Z"
+      }
+    ]
+  },
+  {
     "guid": "6b416775-6a90-436f-a034-796c52f5a317",
     "name": "Restore User Data After Move",
     "overview": "Recovers user data Jellyfin stranded when media paths changed",
