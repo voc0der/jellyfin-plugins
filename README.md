@@ -1,6 +1,25 @@
 # Jellyfin Plugins
 
-[![Since](https://img.shields.io/badge/since-08%2F24%2F2026-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/voc0der/jellyfin-plugins)
+<p align="center">
+  <a href="https://github.com/voc0der/jellyfin-plugins">
+    <img src="https://img.shields.io/badge/since-08%2F24%2F2026-2563EB?style=flat-square&logo=github&logoColor=white" alt="Since" />
+  </a>
+  <a href="https://github.com/voc0der/jellyfin-plugins/blob/main/manifest.json">
+    <img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvoc0der%2Fjellyfin-plugins%2Fmain%2Fmanifest.json&search=%22targetAbi%22%3A%5Cs*%22(%5Cd%2B%5C.%5Cd%2B)&replace=%241%2B&label=jellyfin&color=AA5CC3&style=flat-square&logo=jellyfin" alt="Jellyfin Version" />
+  </a>
+  <a href="https://github.com/voc0der/jellyfin-plugins/blob/main/CONTRIBUTING.md#test-coverage">
+    <img src="https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square&logo=gnubash&logoColor=white" alt="Coverage" />
+  </a>
+  <a href="https://github.com/voc0der/jellyfin-plugins/actions/workflows/codeql.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/voc0der/jellyfin-plugins/codeql.yml?branch=main&label=codeql&style=flat-square&logo=githubactions" alt="CodeQL" />
+  </a>
+  <a href="https://github.com/voc0der/jellyfin-plugins/issues">
+    <img src="https://img.shields.io/github/issues/voc0der/jellyfin-plugins?color=DAA520&style=flat-square&logo=github" alt="Issues" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/voc0der/jellyfin-plugins?label=&color=97CA00&style=flat-square&logo=opensourceinitiative" alt="License" />
+  </a>
+</p>
 
 This repository combines the release catalogues for voc0der's Jellyfin plugins into
 one repository URL:
