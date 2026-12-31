@@ -311,6 +311,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-lockdown/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.3",
+        "changelog": "## What's Changed\n\n- fix(networks): recognise people behind several proxies (#8) (9809ac9)\n- chore(release): update the plugin catalogue for 1.0.0.2 (5007958)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-lockdown/compare/1.0.0.2...1.0.0.3\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-lockdown/releases/download/1.0.0.3/lockdown_1.0.0.3.zip",
+        "checksum": "b4c708f64956b1758caf92c199e01dbd",
+        "timestamp": "2026-12-31T15:18:22Z"
+      },
+      {
         "version": "1.0.0.2",
         "changelog": "## What's Changed\n\n- feat: hide plugins from strangers, require a login for open endpoints, and alert when a player is let in (#7) (b192890)\n- feat(webhook): send blocked requests through the Webhook plugin (#5) (0811feb)\n- docs(readme): remove the Warning title from the callout [skip ci] (bff9623)\n- ci(security): fuzz the filter as a stranger, and list who can call each route (#4) (c9215ac)\n- ci(lint): hold 100% line coverage (#3) (e062528)\n- chore(release): update the plugin catalogue for 1.0.0.1 (944ea9c)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-lockdown/compare/1.0.0.1...1.0.0.2\n",
         "targetAbi": "12.4.0.0",
