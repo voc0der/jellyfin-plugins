@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-arr-calendar/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.10",
+        "changelog": "## What's Changed\n\n- feat(security): serve the page and its artwork to signed-in users only (#24) (8d4efff)\n- chore(license): change from MIT to GPL-3.0 [skip ci] (e9fbc3a)\n- chore(release): update the plugin catalogue for 1.0.0.9 (0b4faec)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.9...1.0.0.10\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-arr-calendar/releases/download/1.0.0.10/Arr_Calendar_1.0.0.10.zip",
+        "checksum": "804ecfda7b7d70f85363d216b476c990",
+        "timestamp": "2026-12-31T14:12:16Z"
+      },
+      {
         "version": "1.0.0.9",
         "changelog": "## What's Changed\n\n- fix(security): close two gaps found by fuzzing, and fuzz in CI (#23) (06c5dfd)\n- fix(validation): refuse ids, names and versions that end in a newline, and hold coverage at 100% (#22) (be9656a)\n- test(coverage): cover the keys the environment supplies, and hold 99.5% (#21) (c8ba575)\n- chore(release): update the plugin catalogue for 1.0.0.8 (fef9bac)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-arr-calendar/compare/1.0.0.8...1.0.0.9\n",
         "targetAbi": "12.0.0.0",
@@ -525,6 +533,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-seerr-integration/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.8",
+        "changelog": "## What's Changed\n\n- feat(security): serve the page to signed-in users only (#24) (56a4293)\n- chore(license): change from MIT to GPL-3.0 [skip ci] (cca1483)\n- ci(security): list who can call each route, and run the page tests for any code change (#23) (63d09f5)\n- ci(lint): hold 100% line coverage (#22) (d3e6800)\n- ci(lint): hold 99.5% line coverage (#21) (4ac62c5)\n- chore(release): update the plugin catalogue for 1.0.0.7 (4c58489)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.7...1.0.0.8\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-seerr-integration/releases/download/1.0.0.8/Seerr_Integration_1.0.0.8.zip",
+        "checksum": "bdc8c9b909fb14af60464c32717caefb",
+        "timestamp": "2026-12-31T14:12:05Z"
+      },
+      {
         "version": "1.0.0.7",
         "changelog": "## What's Changed\n\n- fix(hint): sit beside the menu button inside the app bar on phones (1dc00a4)\n- chore(release): update the plugin catalogue for 1.0.0.6 (9231529)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-seerr-integration/compare/1.0.0.6...1.0.0.7\n",
         "targetAbi": "12.0.0.0",
@@ -737,6 +753,14 @@
     "category": "General",
     "owner": "voc0der",
     "versions": [
+      {
+        "version": "1.0.0.7",
+        "changelog": "## What's Changed\n\n- feat(webhook): send an alert for each provisioned session (#57) (ee17345)\n- chore(license): change from MIT to GPL-3.0 [skip ci] (8be095c)\n- ci(security): run the smoke test in CI, and pin who can call each route (#56) (c3798cc)\n- chore(release): update the plugin catalogue for 1.0.0.6 (7467748)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-session-provisioning/compare/1.0.0.6...1.0.0.7\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-session-provisioning/releases/download/1.0.0.7/SessionProvisioning_1.0.0.7_jellyfin-12.4.0.zip",
+        "checksum": "457f2066c35f626efea378e3e13b9e92",
+        "timestamp": "2026-12-31T14:12:27Z"
+      },
       {
         "version": "1.0.0.6",
         "changelog": "## What's Changed\n\n- fix(manifest): declare Jellyfin 12.4 as the oldest supported server (#55) (98648e6)\n- ci(lint): hold 100% line coverage (#54) (1abf447)\n- refactor(layout): move the plugin project to the repository root (#53) (c590f8b)\n- ci(lint): hold 99.5% line coverage (#52) (a1d1e33)\n- chore(release): update the plugin catalogue for 1.0.0.5 (41138f4)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-session-provisioning/compare/1.0.0.5...1.0.0.6\n",
