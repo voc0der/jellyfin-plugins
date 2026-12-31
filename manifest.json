@@ -311,6 +311,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-lockdown/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.2",
+        "changelog": "## What's Changed\n\n- feat: hide plugins from strangers, require a login for open endpoints, and alert when a player is let in (#7) (b192890)\n- feat(webhook): send blocked requests through the Webhook plugin (#5) (0811feb)\n- docs(readme): remove the Warning title from the callout [skip ci] (bff9623)\n- ci(security): fuzz the filter as a stranger, and list who can call each route (#4) (c9215ac)\n- ci(lint): hold 100% line coverage (#3) (e062528)\n- chore(release): update the plugin catalogue for 1.0.0.1 (944ea9c)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-lockdown/compare/1.0.0.1...1.0.0.2\n",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-lockdown/releases/download/1.0.0.2/lockdown_1.0.0.2.zip",
+        "checksum": "9a64a1785b70f64daaffadd327545599",
+        "timestamp": "2026-12-31T14:13:48Z"
+      },
+      {
         "version": "1.0.0.1",
         "changelog": "## What's Changed\n\n- feat: add the Lockdown plugin (#1) (608a7a4)\n- chore: initialize repository (d9adb7d)\n",
         "targetAbi": "12.4.0.0",
@@ -822,6 +830,14 @@
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-sso/main/icon.png",
     "versions": [
       {
+        "version": "1.0.0.7",
+        "changelog": "## What's Changed\n\n- feat(sign-in): report refused sign-ins to Jellyfin (#24) (541b820)\n- ci(security): list who can call each route (#23) (65820ee)\n- chore(release): update the plugin catalogue for 1.0.0.6 (26f5752)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-sso/compare/1.0.0.6...1.0.0.7\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-sso/releases/download/1.0.0.7/SSO_Authentication_1.0.0.7.zip",
+        "checksum": "8cc93676aa19079e8d2b614ddd18456e",
+        "timestamp": "2026-12-31T14:13:40Z"
+      },
+      {
         "version": "1.0.0.6",
         "changelog": "## What's Changed\n\n- fix(auto-sign-in): show nothing of Jellyfin on the way to the provider (76d5eae)\n- refactor(layout): move the plugin project to the repository root (ed7f13f)\n- chore(deps): update dependency microsoft.net.test.sdk to 18.13.0 (#21) (f4fcebc)\n- refactor(ci): use the shared plugin workflows from jellyfin-plugins (#20) (ab7e9eb)\n- chore(deps): update renovatebot/github-action action to v48 (8653582)\n- chore(deps): update all non-major dependencies (f219aa8)\n- chore(deps): update actions/setup-node digest to 8fccf15 (38ce033)\n- docs(readme): shorten badge labels so the badges fit on one line (1bed890)\n- docs(readme): restyle badges as flat-square with logos (fdddf59)\n- chore(deps): update github/codeql-action action to v4.39.5 (#15) (0eeaa7d)\n- chore(deps): update renovatebot/github-action action to v46.3.15 (#14) (1a6409d)\n- chore(deps): update github/codeql-action action to v4.39.4 (#13) (050b039)\n- Update manifest.json for version 1.0.0.5 [skip ci] (693926e)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-sso/compare/1.0.0.5...1.0.0.6\n",
         "targetAbi": "12.0.0.0",
@@ -1150,6 +1166,14 @@
     "overview": "Your ytdl-material library, inside Jellyfin",
     "imageUrl": "https://raw.githubusercontent.com/voc0der/jellyfin-plugin-ytdl-material/main/icon.png",
     "versions": [
+      {
+        "version": "1.0.0.10",
+        "changelog": "## What's Changed\n\n- feat(security): give the settings script to signed-in users only (#24) (7ec849f)\n- chore(license): change from MIT to GPL-3.0 [skip ci] (694f02c)\n- chore(release): update the plugin catalogue for 1.0.0.9 (6161c35)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.9...1.0.0.10\n",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/voc0der/jellyfin-plugin-ytdl-material/releases/download/1.0.0.10/ytdl-material_1.0.0.10.zip",
+        "checksum": "0856452906e61e02e1ea49aa4ca231e2",
+        "timestamp": "2026-12-31T14:13:29Z"
+      },
       {
         "version": "1.0.0.9",
         "changelog": "## What's Changed\n\n- fix(security): keep hidden characters out of the log, and fuzz in CI (#23) (6cd4562)\n- fix(playback): refuse a playback token that ends in a newline, and hold coverage at 100% (#22) (d6c585c)\n- test(coverage): cover broken streams, full link pools and moving libraries, and hold 99.5% (#21) (e7ad509)\n- chore(release): update the plugin catalogue for 1.0.0.8 (427bd2a)\n\n**Full Changelog**: https://github.com/voc0der/jellyfin-plugin-ytdl-material/compare/1.0.0.8...1.0.0.9\n",
